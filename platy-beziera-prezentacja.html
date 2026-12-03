@@ -33,25 +33,74 @@
   footer { border-top: 1px solid #bbb; border-bottom: 0; display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
   footer .spacer { flex: 1; }
   a { color: #111; }
+  .cover { display: none; }
+  body.opening header, body.opening footer { display: none; }
+  body.cover-slide main { max-width: none; padding: 0; }
+  body.cover-slide .presentation { display: none; }
+  body.cover-slide .cover {
+    display: flex; min-height: 100vh; padding: clamp(2rem, 8vw, 8rem);
+    flex-direction: column; justify-content: center;
+  }
+  .cover::before { content: ""; width: 4rem; border-top: 4px solid #111; margin-bottom: 2rem; }
+  .cover h1 { font-size: clamp(3rem, 8vw, 7rem); max-width: 12ch; letter-spacing: -.04em; }
+  .cover p { margin: 2rem 0 0; font-size: clamp(1.1rem, 2vw, 1.5rem); }
+  body.intro-slide main { padding-top: clamp(1.5rem, 4vh, 3rem); }
+  body.intro-slide h1 { margin-bottom: 1rem; }
+  body.intro-slide .layout { display: block; }
+  body.intro-slide .text { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
+  body.intro-slide .text p { margin: .5rem 0; }
+  body.intro-slide .text ul { display: flex; flex-wrap: wrap; gap: .5rem 3rem; margin: .5rem 0; }
+  body.intro-slide .visual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  body.intro-slide canvas { height: min(45vh, 430px); min-height: 220px; border: 0; }
+  body.intro-slide .controls, body.intro-slide .reading, body.intro-slide .hint { display: none; }
+  body.teapot-slide .controls { display: flex; justify-content: center; }
+  body.source-slide .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); }
+  body.source-slide .visual { display: block; }
+  body.source-slide .text { font-size: 1rem; }
+  body.source-slide .sources { font-size: .9rem; }
+  body.source-slide .sources ul { display: block; margin: .2rem 0; }
+  .intro-curve { display: none; }
+  body.intro-slide .intro-curve { display: block; }
+  body.source-slide .intro-curve { display: none; }
+  .intro-caption { display: none; font-size: 1rem; text-align: center; }
+  body.intro-slide .intro-caption { display: block; }
   @media (max-width: 800px) {
     .layout { grid-template-columns: 1fr; }
     canvas { height: 350px; }
     header { flex-wrap: wrap; }
+    body.source-slide .layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body.intro-slide .visual { grid-template-columns: 1fr; }
+    body.intro-slide canvas { height: 260px; }
   }
 </style>
 </head>
 <body>
 <header><strong>Płaty Béziera · Matematyczne podstawy grafiki komputerowej</strong><span id="presenter"></span></header>
 <main>
+  <section class="cover">
+    <h1>Płaty Béziera</h1>
+    <p>Julia Czekańska<br>Anastasiia Vudvud</p>
+  </section>
+  <div class="presentation">
   <h1 id="title"></h1>
   <div class="layout">
     <section class="text" id="text"></section>
     <section class="visual" aria-label="Interaktywny diagram">
+      <div class="intro-curve">
+        <canvas id="intro-curve" aria-label="Krzywa Béziera w dwóch wymiarach: punkt porusza się po krzywej wyznaczonej przez cztery punkty kontrolne"></canvas>
+        <p class="intro-caption" id="intro-curve-caption"></p>
+      </div>
+      <div>
       <canvas id="graph" aria-label="Diagram do bieżącego slajdu"></canvas>
       <div class="controls" id="controls"></div>
       <p class="reading" id="reading" aria-live="polite"></p>
       <p class="hint" id="hint"></p>
+      <p class="intro-caption" id="intro-caption"></p>
+      </div>
     </section>
+  </div>
   </div>
 </main>
 <footer>
@@ -61,20 +110,21 @@
   <span class="spacer"></span>
   <span class="hint">Nawigacja: strzałki ← →, Home, End · numer slajdu jest w adresie</span>
 </footer>
+<script src="assets/presentation-models.js"></script>
 <script>
 "use strict";
 
 // Each slide has its own explanatory content and a reusable interactive diagram.
 const slides = [
   {title:"Płaty Béziera: od krzywej do powierzchni", mode:"surface", time:"1 min 10 s",
-   html:`<p>Od krzywej C(t) do powierzchni S(u,v):</p><ul><li>Jeden parametr zastępujemy dwoma.</li><li>Łańcuch punktów kontrolnych staje się siatką.</li><li>Te same idee Bernsteina i de Casteljau działają w dwóch kierunkach.</li></ul>`,
+   html:`<p>Krzywa <strong>C(t)</strong> → powierzchnia <strong>S(u,v)</strong></p><ul><li>Jeden parametr → dwa parametry</li><li>Łańcuch punktów kontrolnych → siatka</li></ul>`,
    note:"Odwołaj się krótko do wcześniejszej prezentacji o krzywych. Zapowiedz pochodne, rendering i łączenie płatów."},
   {title:"Powierzchnia parametryczna", mode:"surface", time:"1 min 30 s",
    html:`<div class="formula">S(u,v) = (x(u,v), y(u,v), z(u,v)), &nbsp; (u,v) ∈ [0,1]²</div><ul><li>Para (u,v) wybiera punkt na powierzchni.</li><li>Ustalając jeden parametr, otrzymujemy krzywą na powierzchni.</li><li>Kwadrat parametrów odwzorowuje się w przestrzeń 3D.</li></ul>`,
    note:"Zmieniaj u i v. Parametry nie są na ogół współrzędnymi x i y punktu w przestrzeni."},
   {title:"Od punktów do siatki kontrolnej", mode:"surface", time:"1 min 30 s",
    html:`<ul><li>Płat dwusześcienny: stopień 3 w u i v.</li><li>Siatka kontrolna: 4 × 4 = 16 punktów P<sub>ij</sub>.</li><li>Narożniki leżą na płacie; pozostałe punkty zwykle nie.</li></ul>`,
-   note:"Przesuń środkowy punkt. Siatka kontrolna określa kształt, ale nie jest samą powierzchnią."},
+   note:"Obserwuj przesuwanie punktów narożnych. Siatka kontrolna określa kształt, ale nie jest samą powierzchnią."},
   {title:"Płat jako krzywa zbudowana z krzywych", mode:"casteljau", time:"2 min",
    html:`<ol><li>Ustal u i oblicz punkt na każdej krzywej wyznaczonej przez rząd siatki.</li><li>Otrzymane punkty tworzą siatkę kontrolną krzywej w kierunku v.</li><li>Oblicz punkt tej krzywej dla wybranego v.</li></ol><p>Kolejność kierunków można zamienić.</p>`,
    note:"Algorytm w diagramie pokazuje kolejne interpolacje w obu kierunkach; ta sama konstrukcja prowadzi do iloczynu baz."},
@@ -109,13 +159,13 @@ const slides = [
    html:`<ul><li><strong>Siatka kontrolna:</strong> definiuje płat; jej punkty nie muszą na nim leżeć.</li><li><strong>Siatka teselacji:</strong> wierzchołki próbkowane z S(u,v), połączone w trójkąty.</li></ul><p>Gęstość siatki trójkątów można zmieniać bez zmiany płata.</p>`,
    note:"Zmieniaj liczbę podziałów i podkreśl, że zmienia się przybliżenie, nie wzór płata."},
   {title:"Od płata do trójkątów na GPU", mode:"mesh", time:"2 min",
-   html:`<p><strong>16 punktów → TCS → generator teselacji → TES → trójkąty → rasteryzacja</strong></p><ul><li>TCS może określić poziom podziału.</li><li>Generator tworzy współrzędne parametryczne.</li><li>TES oblicza np. S(u,v) i normalną.</li></ul><p><a href="https://wikis.khronos.org/opengl/Tessellation">Khronos: OpenGL Tessellation</a></p>`,
+   html:`<p><strong>16 punktów → TCS → generator teselacji → TES → trójkąty → rasteryzacja</strong></p><ul><li>TCS może określić poziom podziału.</li><li>Generator tworzy współrzędne parametryczne.</li><li>TES oblicza np. S(u,v) i normalną.</li></ul>`,
    note:"To przykład potoku OpenGL; TCS jest opcjonalny. Generator nie zna wzoru Béziera — interpretuje go shader TES."},
   {title:"Teselacja adaptacyjna", mode:"mesh", time:"1 min 30 s",
    html:`<ul><li>Poziom podziału zależy np. od rozmiaru płata na ekranie i błędu przybliżenia.</li><li>Sąsiednie płaty wymagają zgodnego próbkowania wspólnej krawędzi.</li></ul><p>Diagram porównuje poziomy równomiernej teselacji; nie implementuje algorytmu adaptacyjnego.</p>`,
    note:"Zmień poziom podziału. Niedopasowanie próbek na granicy może spowodować szczeliny."},
   {title:"Subdivision: dokładny podział płata", mode:"casteljau", time:"1 min 30 s",
-   html:`<p>Podział de Casteljau w u daje dwa płaty, a następnie w v — cztery.</p><ul><li>Nowe płaty opisują dokładnie tę samą powierzchnię.</li><li>Przybliżenie pojawia się dopiero po zastąpieniu ich trójkątami.</li><li>Podział pomaga w adaptacji i testowaniu przecięć.</li></ul><p>Diagram pokazuje ewaluację de Casteljau, nie sam podział.</p>`,
+   html:`<p>Podział de Casteljau w u daje dwa płaty, a następnie w v — cztery.</p><ul><li>Nowe płaty opisują dokładnie tę samą powierzchnię.</li><li>Przybliżenie pojawia się dopiero po zastąpieniu ich trójkątami.</li><li>Podział pomaga w adaptacji i testowaniu przecięć.</li></ul>`,
    note:"Połącz algorytm z własnością otoczki wypukłej i testem płaskości."},
   {title:"Dlaczego jeden płat nie wystarcza?", mode:"join", time:"1 min 30 s",
    html:`<ul><li>Jeden płat opisuje fragment o prostokątnej dziedzinie parametrów.</li><li>Złożone obiekty wymagają wielu fragmentów.</li><li>Na złączu może wystąpić szczelina, załamanie lub gładkie przejście.</li></ul>`,
@@ -133,19 +183,19 @@ const slides = [
    html:`<ul><li>Każdy punkt pojedynczego płata wpływa na ogół na całe jego wnętrze.</li><li>Więcej punktów jednego płata oznacza wyższy stopień.</li><li>B-splajny oferują lokalniejszą kontrolę; wymierne NURBS potrafią dokładnie opisać m.in. łuki okręgów.</li></ul>`,
    note:"NURBS są ważne w CAD; płaty Béziera pozostają podstawowym narzędziem analizy i reprezentacji fragmentów."},
   {title:"Przykład grafiki 3D: Utah Teapot", mode:"surface", time:"1 min",
-   html:`<p>Martin Newell zbudował w 1975 r. model czajnika z płatów Béziera. Stał się on klasycznym obiektem testowym grafiki komputerowej.</p><ul><li>Wiele płatów opisuje różne części obiektu.</li><li>Model można próbkować i renderować z różną dokładnością.</li></ul><p><a href="https://graphics.cs.utah.edu/teapot/">University of Utah: historia i warianty czajnika</a></p><p>Diagram obok przedstawia pojedynczy płat, nie model czajnika.</p>`,
+   html:`<p>Martin Newell zbudował w 1975 r. model czajnika z płatów Béziera.</p><ul><li>Wiele płatów opisuje różne części obiektu.</li><li>Gęstość próbkowania zmienia dokładność siatki trójkątów.</li></ul>`,
    note:"Przywołaj czajnik jako historyczny przykład modelu powierzchniowego. Późniejsze wersje różnią się liczbą płatów."},
   {title:"CAD/CAM: karoserie i skrzydła", mode:"wing", time:"50 s",
-   html:`<ul><li>Powierzchnie parametryczne służą do projektowania karoserii, kadłubów samolotów i statków oraz obudów.</li><li>W CAD/CAM często używa się B-splajnów i NURBS, powiązanych z płatami Béziera.</li><li>Gładkość złączy i krzywiznę należy celowo zapewnić i sprawdzić.</li></ul><p>Diagram to uproszczona górna powierzchnia skrzydła, nie pełny model samolotu.</p>`,
+   html:`<ul><li>Powierzchnie parametryczne służą do projektowania karoserii i skrzydeł.</li><li>W CAD/CAM często używa się B-splajnów i NURBS.</li><li>Gładkość złączy i krzywiznę należy sprawdzić.</li></ul><p>Uproszczony model skrzydła.</p>`,
    note:"Zmień rozpiętość i wypukłość. Ciągłość krzywizny wpływa na wygląd refleksów i może mieć znaczenie dla przepływu; sam wybór Béziera jej nie gwarantuje."},
   {title:"Animacja 3D: kształty organiczne", mode:"organic", time:"50 s",
-   html:`<ul><li>Siatka kontrolna może sterować gładkim fragmentem twarzy, ubrania lub innej powierzchni organicznej.</li><li>Przesuwanie punktów pozwala deformować powierzchnię.</li><li>W praktyce używa się też siatek wielokątów, subdivision i NURBS.</li></ul><p>Diagram pokazuje przykładowy płat, nie gotową postać. <a href="https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html">Blender: powierzchnie NURBS</a>.</p>`,
+   html:`<ul><li>Siatki kontrolne pozwalają kształtować powierzchnie organiczne.</li><li>W modelowaniu twarzy stosuje się też siatki wielokątów i subdivision.</li></ul><p>Model Blender Studio: siatka trójkątów, nie płaty Béziera.</p>`,
    note:"Przeciągnij punkt kontrolny. Blender, Maya i 3ds Max obsługują różne reprezentacje; nie utożsamiaj wszystkich narzędzi do deformacji z płatami Béziera."},
   {title:"Gry: powierzchnie i teselacja", mode:"mesh", time:"50 s",
-   html:`<ul><li>Niektóre silniki używały płatów Béziera do łuków, rur lub elementów otoczenia.</li><li>Próbkowanie płata daje siatkę trójkątów do renderowania.</li><li>Poziom podziału może zależeć od wymaganego poziomu szczegółów.</li></ul><p>Teselacja nie wymaga płatów Béziera; diagram pokazuje równomierny podział. <a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Źródło: Game Developer</a>.</p>`,
+   html:`<ul><li>Niektóre silniki używały płatów Béziera do łuków, rur lub elementów otoczenia.</li><li>Próbkowanie płata daje siatkę trójkątów do renderowania.</li><li>Poziom podziału może zależeć od wymaganego poziomu szczegółów.</li></ul><p>Przykład pokazuje równomierny podział.</p>`,
    note:"Zmień poziom podziału. Nie sugeruj, że każdy silnik gry stosuje Béziera lub automatycznie wykonuje adaptację na GPU."},
   {title:"Grafika 2D: siatki gradientowe", mode:"gradient", time:"50 s",
-   html:`<ul><li>Siatki gradientowe służą do gładkiego cieniowania obiektów wektorowych.</li><li>Węzły i zakrzywione brzegi pozwalają sterować kształtem oraz barwami.</li><li>Illustrator i Inkscape udostępniają narzędzia tego rodzaju.</li></ul><p>Diagram jest schematem z interpolacją Bernsteina, nie odwzorowaniem konkretnego edytora. <a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape: mesh gradients</a>.</p>`,
+   html:`<ul><li>Siatki gradientowe służą do gładkiego cieniowania obiektów wektorowych.</li><li>Węzły i zakrzywione brzegi pozwalają sterować kształtem oraz barwami.</li></ul><p>Schemat interpolacji, nie konkretny edytor.</p>`,
    note:"Zmieniaj jasność środkowego punktu. Implementacje siatek gradientowych różnią się: mogą używać np. płatów Coonsa, a nie klasycznych płatów tensorowych Béziera."},
   {title:"Oświetlenie: normalna w praktyce", mode:"lighting", time:"1 min",
    html:`<p>Prosty model rozproszenia Lamberta:</p><div class="formula">I<sub>d</sub> = k<sub>d</sub> I<sub>źródła</sub> max(0, N·L)</div><p>N i L są jednostkowymi wektorami normalnej oraz kierunku do światła. Zmiana kierunku światła zmienia jasność płata.</p><p>Diagram dodaje stałe oświetlenie otoczenia dla czytelności.</p>`,
@@ -154,18 +204,20 @@ const slides = [
    html:`<p>Parametry płata można wykorzystać jako współrzędne tekstury:</p><div class="formula">T(u,v) = (u,v)</div><ul><li>Każdy punkt S(u,v) otrzymuje wartość wzoru 2D.</li><li>Rozkład wzoru pokazuje także rozciągnięcie parametryzacji.</li></ul><p>Szachownica jest proceduralna; odwzorowanie tekstury nie musi być zawsze identyczne z parametrami płata.</p>`,
    note:"Zmień liczbę pól szachownicy i obróć płat. W złożonym modelu różne płaty mogą wymagać uzgodnienia szwów tekstury."},
   {title:"Co warto zapamiętać?", mode:"surface", time:"1 min 50 s",
-   html:`<ol><li>Dwa parametry i siatka punktów kontrolnych.</li><li>Wagi są iloczynami wielomianów Bernsteina.</li><li>Pochodne dają styczne i normalne.</li><li>Siatka kontrolna nie jest siatką trójkątów.</li><li>C⁰, C¹ i G¹ opisują różne poziomy zgodności na złączu.</li></ol><p>Źródło główne: P. Kiciak, <em>Podstawy modelowania krzywych i powierzchni</em>, PWN.</p>`,
+   html:`<ol><li>Dwa parametry i siatka punktów kontrolnych.</li><li>Wagi są iloczynami wielomianów Bernsteina.</li><li>Pochodne dają styczne i normalne.</li><li>Siatka kontrolna nie jest siatką trójkątów.</li><li>C⁰, C¹ i G¹ opisują zgodność na złączu.</li></ol><div class="sources"><h2>Źródła</h2><p>Przemysław Kiciak, <em>Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej</em>, PWN, ebook: 14.10.2019, ISBN 978-83-01-20350-4.</p><ul><li><a href="https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html">MIT Hyperbook — Bézier surfaces</a> · <a href="https://wikis.khronos.org/opengl/Tessellation">Khronos — tessellation</a></li><li><a href="https://graphics.cs.utah.edu/teapot/">University of Utah — Utah Teapot</a> · <a href="https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js">three.js — dane czajnika (MIT)</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Head_(Sculpting)_-_Realistic_by_Dan_Ulrich_(CC0).stl">Blender Studio — model twarzy (CC0)</a> · <a href="https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html">Blender Manual — powierzchnie</a></li><li><a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape — gradienty</a> · <a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Game Developer — płaty w grach</a></li></ul></div>`,
    note:"Podsumuj drogę od wzoru przez normalne i teselację do renderowania. Pytania przewidziano po prezentacji."}
 ];
 
 const canvas = document.getElementById("graph");
 const ctx = canvas.getContext("2d");
+const introCurveCanvas = document.getElementById("intro-curve");
+const introCurveCtx = introCurveCanvas.getContext("2d");
 const controls = document.getElementById("controls");
 const reading = document.getElementById("reading");
 const hint = document.getElementById("hint");
 const state = {
   u:.25, v:.75, t:.45, resolution:8, continuity:"C1", lightAngle:30, textureRepeat:4,
-  wingSpan:3.2, wingCamber:.8, gradientCenter:220,
+  wingSpan:3.2, wingCamber:.8, gradientCenter:220, teapotResolution:4,
   yaw:-.6, pitch:.65,
   points: Array.from({length:4}, (_, i) => Array.from({length:4}, (_, j) =>
     [i - 1.5, j - 1.5, 0.9 * Math.sin(i * 1.1) * Math.sin(j * 1.2) - .25])),
@@ -173,7 +225,11 @@ const state = {
     [i - 1.5, j - 1.5, [0,1.4,1.4,0][i]*[0,1,1,0][j] - .25])),
   curve:[[.08,.75],[.28,.12],[.72,.88],[.92,.25]]
 };
-let slideIndex = 0, drag = null, projectedPoints = [], width = 0, height = 0;
+const introPoints = state.points.map((row,i) => row.map((point,j) =>
+  [point[0],point[1],point[2]+.9*Math.sin(Math.PI*i/3)*(1-j/3)]));
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let slideIndex = -1, drag = null, projectedPoints = [], width = 0, height = 0;
+let introFrame = null, introStart = null, introElapsed = 0, introLastPaint = -Infinity;
 const add = (a,b) => a.map((x,i) => x+b[i]);
 const sub = (a,b) => a.map((x,i) => x-b[i]);
 const mul = (a,s) => a.map(x => x*s);
@@ -199,44 +255,50 @@ function derivatives(points,u,v) {
 // Bilinear example in the same units as its printed equation.
 const bilinear = [[[0,0,0],[0,1,0]],[[1,0,0],[1,1,1]]];
 function project(p) {
-  const x = p[0]*Math.cos(state.yaw)-p[1]*Math.sin(state.yaw);
-  const depth = p[0]*Math.sin(state.yaw)+p[1]*Math.cos(state.yaw);
-  const y = depth*Math.sin(state.pitch)-p[2]*Math.cos(state.pitch);
-  const z = depth*Math.cos(state.pitch)+p[2]*Math.sin(state.pitch);
-  const scale = Math.min(width,height)*.20;
-  return [width/2+x*scale,height/2+y*scale,z];
+  return projectInBox(p,width,height);
 }
-function line(a,b, options={}) {
-  ctx.strokeStyle=options.color || "#444"; ctx.lineWidth=options.width || 1;
-  ctx.setLineDash(options.dash || []);
-  ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]);
+function projectInBox(p,boxWidth,boxHeight) {
+  const animated=slideIndex>=0 && slideIndex<slides.length;
+  const yaw=animated ? (slideIndex===24 ? Math.PI-.15 : -.6)+(reducedMotion.matches ? 0 : introElapsed/40000*2*Math.PI) : state.yaw;
+  const pitch=slideIndex>=2 && animated ? .35 : animated ? .65 : state.pitch;
+  const x = p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw);
+  const depth = p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw);
+  const y = depth*Math.sin(pitch)-p[2]*Math.cos(pitch);
+  const z = depth*Math.cos(pitch)+p[2]*Math.sin(pitch);
+  const scale = Math.min(boxWidth,boxHeight)*(slideIndex>=17 && slideIndex<=20 ? .15 : slideIndex===22 ? .18 : slideIndex>=2 && animated ? .22 : animated ? .27 : .20);
+  return [boxWidth/2+x*scale,boxHeight/2+y*scale,z];
 }
-function dot(p,r=4,fill="#111") {
-  ctx.fillStyle=fill; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,2*Math.PI); ctx.fill();
+function line(a,b, options={}, target=ctx) {
+  target.strokeStyle=options.color || "#444"; target.lineWidth=options.width || 1;
+  target.setLineDash(options.dash || []);
+  target.beginPath(); target.moveTo(a[0],a[1]); target.lineTo(b[0],b[1]); target.stroke(); target.setLineDash([]);
 }
-function arrow(a,b,label) {
-  const p=project(a), q=project(b);
-  line(p,q,{width:2});
+function dot(p,r=4,fill="#111",target=ctx) {
+  target.fillStyle=fill; target.beginPath(); target.arc(p[0],p[1],r,0,2*Math.PI); target.fill();
+}
+function arrow(a,b,label,target=ctx,projectPoint=project) {
+  const p=projectPoint(a), q=projectPoint(b);
+  line(p,q,{width:2},target);
   const angle=Math.atan2(q[1]-p[1],q[0]-p[0]);
-  line(q,[q[0]-9*Math.cos(angle-.45),q[1]-9*Math.sin(angle-.45)],{width:2});
-  line(q,[q[0]-9*Math.cos(angle+.45),q[1]-9*Math.sin(angle+.45)],{width:2});
-  ctx.fillStyle="#111"; ctx.font="15px system-ui"; ctx.fillText(label,q[0]+5,q[1]-5);
+  line(q,[q[0]-9*Math.cos(angle-.45),q[1]-9*Math.sin(angle-.45)],{width:2},target);
+  line(q,[q[0]-9*Math.cos(angle+.45),q[1]-9*Math.sin(angle+.45)],{width:2},target);
+  target.fillStyle="#111"; target.font="15px system-ui"; target.fillText(label,q[0]+5,q[1]-5);
 }
 function displayPoints(points, offset) {
   return points.map(row => row.map(p => add(p,offset)));
 }
-function paintPatch(points,res,triangles,mode="surface") {
+function paintPatch(points,res,triangles,mode="surface",target=ctx,projectPoint=project,lightAngle=state.lightAngle) {
   const cells=[];
   for(let i=0;i<res;i++) for(let j=0;j<res;j++) {
     const u=(i+.5)/res, v=(j+.5)/res;
     const p=[surface(points,i/res,j/res),surface(points,(i+1)/res,j/res),
-      surface(points,(i+1)/res,(j+1)/res),surface(points,i/res,(j+1)/res)].map(project);
+      surface(points,(i+1)/res,(j+1)/res),surface(points,i/res,(j+1)/res)].map(projectPoint);
     let fill="#e9e9e9";
     if(mode==="texture") {
       fill=(Math.floor(u*state.textureRepeat)+Math.floor(v*state.textureRepeat))%2 ? "#444" : "#f2f2f2";
     } else if(mode==="lighting") {
       const [du,dv]=derivatives(points,u,v), normal=cross(du,dv);
-      const angle=state.lightAngle*Math.PI/180, light=[Math.cos(angle),Math.sin(angle),.65];
+      const angle=lightAngle*Math.PI/180, light=[Math.cos(angle),Math.sin(angle),.65];
       const diffuse=length(normal)>1e-10 ? Math.max(0,normal.reduce((sum,x,k)=>sum+x*light[k],0)/(length(normal)*length(light))) : 0;
       const shade=Math.round(40+200*diffuse);
       fill=`rgb(${shade},${shade},${shade})`;
@@ -245,20 +307,20 @@ function paintPatch(points,res,triangles,mode="surface") {
   }
   cells.sort((a,b)=>a.depth-b.depth);
   cells.forEach(({p,fill}) => {
-    ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]); p.slice(1).forEach(q=>ctx.lineTo(q[0],q[1])); ctx.closePath();
-    ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=mode==="texture" || mode==="lighting" ? fill : "#888"; ctx.lineWidth=.7; ctx.stroke();
-    if(triangles) line(p[0],p[2],{color:"#888",width:.7});
+    target.beginPath(); target.moveTo(p[0][0],p[0][1]); p.slice(1).forEach(q=>target.lineTo(q[0],q[1])); target.closePath();
+    target.fillStyle=fill; target.fill(); target.strokeStyle=mode==="texture" || mode==="lighting" ? fill : "#888"; target.lineWidth=.7; target.stroke();
+    if(triangles) line(p[0],p[2],{color:"#888",width:.7},target);
   });
 }
-function drawControlGrid(points, editable) {
+function drawControlGrid(points, editable, target=ctx, projectPoint=project) {
   points.forEach((row,i) => row.forEach((p,j) => {
-    const q=project(p);
-    if(i) line(project(points[i-1][j]),q,{dash:[4,4],color:"#333"});
-    if(j) line(project(points[i][j-1]),q,{dash:[4,4],color:"#333"});
+    const q=projectPoint(p);
+    if(i) line(projectPoint(points[i-1][j]),q,{dash:[4,4],color:"#333"},target);
+    if(j) line(projectPoint(points[i][j-1]),q,{dash:[4,4],color:"#333"},target);
   }));
   // Draw handles last so that they remain visible over the control polygon.
   points.forEach((row,i) => row.forEach((p,j) => {
-    const q=project(p); dot(q,4.5,"#111");
+    const q=projectPoint(p); dot(q,4.5,"#111",target);
     if(editable) projectedPoints.push({i,j,x:q[0],y:q[1]});
   }));
 }
@@ -277,11 +339,13 @@ function drawCasteljau(points,u,v) {
     reduced.forEach((p,i)=>{ if(i) line(project(reduced[i-1]),project(p),{width:2}); dot(project(p),4,"#333"); });
   }
 }
-function joinPatches() {
+function joinPatches(continuity=state.continuity) {
   const left=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>[i-3,j-1.5, .28*Math.sin(j)+[0,.8,.8,0][i]]));
   const right=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>{
     const edge=left[3][j][2], slope=edge-left[2][j][2];
-    return [i,j-1.5, i===0 ? edge : i===1 ? edge+(state.continuity==="C1" ? slope : -slope) : edge+(state.continuity==="C1" ? -0.5 : 0.8)];
+    const smooth=continuity==="C1" || continuity==="G1";
+    return [continuity==="G1" && i===1 ? .5 : i,j-1.5,
+      i===0 ? edge : i===1 ? edge+(continuity==="G1" ? .5*slope : smooth ? slope : -slope) : edge+(smooth ? -0.5 : 0.8)];
   }));
   return [left,right];
 }
@@ -333,29 +397,29 @@ function draw3d(mode) {
     reading.textContent=`u = ${state.u.toFixed(2)}, v = ${state.v.toFixed(2)}; S = (${actual.map(x=>x.toFixed(3)).join(", ")})`;
   } else reading.textContent=`Podział: ${state.resolution} × ${state.resolution}; liczba trójkątów: ${2*state.resolution**2}.`;
 }
-function drawGradient() {
+function drawGradient(target=ctx,boxWidth=width,boxHeight=height,center=state.gradientCenter,showGrid=true) {
   const points=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>{
     const bend=Math.sin(Math.PI*i/3)*Math.sin(Math.PI*j/3);
     return [.12+.76*i/3+.08*bend,.15+.70*j/3-.08*bend,
-      i===1 && j===1 ? state.gradientCenter : 45+25*(i+j)];
+      i===1 && j===1 ? center : 45+25*(i+j)];
   }));
-  const toScreen=p=>[p[0]*width,p[1]*height];
-  const steps=36;
+  const toScreen=p=>[p[0]*boxWidth,p[1]*boxHeight];
+  const steps=slideIndex===26 ? 24 : 36;
   for(let i=0;i<steps;i++) for(let j=0;j<steps;j++) {
     const u=i/steps,v=j/steps;
     const polygon=[surface(points,u,v),surface(points,(i+1)/steps,v),
       surface(points,(i+1)/steps,(j+1)/steps),surface(points,u,(j+1)/steps)].map(toScreen);
     const shade=Math.round(surface(points,(i+.5)/steps,(j+.5)/steps)[2]);
-    ctx.beginPath(); ctx.moveTo(...polygon[0]); polygon.slice(1).forEach(p=>ctx.lineTo(...p)); ctx.closePath();
-    ctx.fillStyle=`rgb(${shade},${shade},${shade})`; ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=.6; ctx.fill(); ctx.stroke();
+    target.beginPath(); target.moveTo(...polygon[0]); polygon.slice(1).forEach(p=>target.lineTo(...p)); target.closePath();
+    target.fillStyle=`rgb(${shade},${shade},${shade})`; target.strokeStyle=target.fillStyle; target.lineWidth=.6; target.fill(); target.stroke();
   }
-  points.forEach((row,i)=>row.forEach((p,j)=>{
+  if(showGrid) points.forEach((row,i)=>row.forEach((p,j)=>{
     const q=toScreen(p);
-    if(i) line(toScreen(points[i-1][j]),q,{dash:[4,4],color:"#fff"});
-    if(j) line(toScreen(points[i][j-1]),q,{dash:[4,4],color:"#fff"});
-    dot(q,i===1 && j===1 ? 6 : 3.5,"#111");
+    if(i) line(toScreen(points[i-1][j]),q,{dash:[4,4],color:"#fff"},target);
+    if(j) line(toScreen(points[i][j-1]),q,{dash:[4,4],color:"#fff"},target);
+    dot(q,i===1 && j===1 ? 6 : 3.5,"#111",target);
   }));
-  reading.textContent=`Jasność wyróżnionego punktu kontrolnego: ${state.gradientCenter} / 255.`;
+  reading.textContent=`Jasność wyróżnionego punktu kontrolnego: ${center} / 255.`;
 }
 function drawCurve() {
   const toScreen=p=>[p[0]*width,p[1]*height];
@@ -390,11 +454,471 @@ function drawBernstein() {
   ctx.fillStyle="#111"; ctx.font="13px system-ui"; ctx.fillText("0",left-15,bottom+17); ctx.fillText("1",right,bottom+17); ctx.fillText("1",left-20,top+5); ctx.fillText("t",right,bottom+32);
   reading.textContent=`t = ${state.t.toFixed(2)}; wagi: ${weights(3,state.t).map(x=>x.toFixed(3)).join(", ")}; ich suma przed zaokrągleniem = 1`;
 }
+function drawIntroCurve() {
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
+  introCurveCanvas.width=Math.round(box.width*dpr);
+  introCurveCanvas.height=Math.round(box.height*dpr);
+  const c=introCurveCtx, points=[[.1,.75],[.3,.1],[.7,.9],[.9,.25]];
+  const toScreen=p=>[p[0]*box.width,p[1]*box.height];
+  const curveAt=t=>{
+    let level=points;
+    while(level.length>1) level=level.slice(0,-1).map((p,i)=>lerp(p,level[i+1],t));
+    return toScreen(level[0]);
+  };
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.strokeStyle="#777"; c.lineWidth=1.5; c.setLineDash([5,5]);
+  c.beginPath(); points.forEach((p,i)=>{const q=toScreen(p); if(i) c.lineTo(...q); else c.moveTo(...q);}); c.stroke();
+  c.setLineDash([]); c.strokeStyle="#111"; c.lineWidth=3;
+  c.beginPath(); for(let i=0;i<=100;i++){const p=curveAt(i/100); if(i) c.lineTo(...p); else c.moveTo(...p);} c.stroke();
+  c.fillStyle="#111";
+  points.forEach(p=>{c.beginPath(); c.arc(...toScreen(p),4.5,0,2*Math.PI); c.fill();});
+  const t=reducedMotion.matches ? .5 : .5-.5*Math.cos(2*Math.PI*introElapsed/8000);
+  c.fillStyle="#777"; c.beginPath(); c.arc(...curveAt(t),7,0,2*Math.PI); c.fill();
+}
+function drawParameterDomain(u,v,alongU,both=reducedMotion.matches) {
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
+  introCurveCanvas.width=Math.round(box.width*dpr);
+  introCurveCanvas.height=Math.round(box.height*dpr);
+  const c=introCurveCtx, size=Math.min(box.width,box.height)*.68;
+  const left=(box.width-size)/2, top=(box.height-size)/2;
+  const x=value=>left+value*size, y=value=>top+(1-value)*size;
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.strokeStyle="#bbb"; c.lineWidth=1;
+  for(let i=0;i<=4;i++) {
+    c.beginPath(); c.moveTo(x(i/4),y(0)); c.lineTo(x(i/4),y(1)); c.stroke();
+    c.beginPath(); c.moveTo(x(0),y(i/4)); c.lineTo(x(1),y(i/4)); c.stroke();
+  }
+  c.strokeStyle="#111"; c.lineWidth=2; c.strokeRect(left,top,size,size);
+  c.lineWidth=3;
+  c.beginPath();
+  if(alongU) { c.moveTo(x(0),y(v)); c.lineTo(x(1),y(v)); }
+  else { c.moveTo(x(u),y(0)); c.lineTo(x(u),y(1)); }
+  c.stroke();
+  if(both) {
+    c.beginPath(); c.moveTo(x(u),y(0)); c.lineTo(x(u),y(1)); c.stroke();
+  }
+  c.fillStyle="#111"; c.beginPath(); c.arc(x(u),y(v),7,0,2*Math.PI); c.fill();
+  c.font="16px system-ui";
+  c.fillText("0",left-18,y(0)+18); c.fillText("1",x(1)-4,y(0)+20);
+  c.fillText("1",left-18,y(1)+5); c.fillText("u",x(1)+12,y(0)+5);
+  c.fillText("v",left-5,y(1)-12);
+}
+function drawControlPointExample() {
+  const points=introPoints.map(row=>row.map(point=>[...point]));
+  const selected=[[0,0],[3,3]], active=Math.floor((introElapsed%18000)/9000);
+  const movement=.9*(1-Math.cos(2*Math.PI*(introElapsed%9000)/9000));
+  selected.forEach(([i,j],index)=>{
+    points[i][j][2]+=-.35+(reducedMotion.matches ? .9 : index===active ? movement : 0);
+  });
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
+  introCurveCanvas.width=Math.round(box.width*dpr);
+  introCurveCanvas.height=Math.round(box.height*dpr);
+  introCurveCtx.setTransform(dpr,0,0,dpr,0,0);
+  const projectLeft=p=>projectInBox(p,box.width,box.height);
+  const highlight=(p,target)=>{
+    dot(p,10,"#111",target); dot(p,7,"#fff",target); dot(p,4,"#111",target);
+  };
+  drawControlGrid(points,false,introCurveCtx,projectLeft);
+  paintPatch(points,14,false);
+  drawControlGrid(points,false);
+  selected.forEach(([i,j],index)=>{
+    if(reducedMotion.matches || index===active) {
+      const base=introPoints[i][j];
+      const low=[base[0],base[1],base[2]-.35], high=[base[0],base[1],base[2]+1.45];
+      line(projectLeft(low),projectLeft(high),{dash:[5,5],color:"#777",width:1.5},introCurveCtx);
+      line(project(low),project(high),{dash:[5,5],color:"#777",width:1.5});
+      highlight(projectLeft(points[i][j]),introCurveCtx);
+      highlight(project(points[i][j]),ctx);
+    }
+  });
+  document.getElementById("intro-curve-caption").textContent=reducedMotion.matches ?
+    "Siatka kontrolna · punkty P₀₀ i P₃₃" : `Siatka kontrolna · zmienia się ${active===0 ? "P₀₀" : "P₃₃"}`;
+  document.getElementById("intro-caption").textContent="Wpływ punktu na kształt płata";
+}
+function bezierCurve(points,t) {
+  let level=points;
+  while(level.length>1) level=level.slice(0,-1).map((p,i)=>lerp(p,level[i+1],t));
+  return level[0];
+}
+function traceCurve(curve,target,projection) {
+  let previous=curve(0);
+  for(let i=1;i<=60;i++) {
+    const current=curve(i/60);
+    line(projection(previous),projection(current),{width:2.5,color:"#111"},target);
+    previous=current;
+  }
+}
+function drawReduction(points,t,target,projection) {
+  let level=points;
+  while(level.length>1) {
+    level=level.slice(0,-1).map((p,i)=>lerp(p,level[i+1],t));
+    level.forEach((p,i)=>{
+      if(i) line(projection(level[i-1]),projection(p),{dash:[3,3],color:"#555",width:1.5},target);
+      dot(projection(p),level.length===1 ? 5 : 3,"#555",target);
+    });
+  }
+  return level[0];
+}
+function drawWeightGrid(u,v,box) {
+  const c=introCurveCtx, size=Math.min(box.width,box.height)*.68;
+  const left=(box.width-size)/2, top=(box.height-size)/2;
+  const wu=weights(3,u), wv=weights(3,v);
+  c.font="14px system-ui"; c.textAlign="center";
+  for(let i=0;i<4;i++) for(let j=0;j<4;j++) {
+    const x=left+(i+.5)*size/4, y=top+(j+.5)*size/4;
+    const radius=3+size*.22*Math.sqrt(wu[i]*wv[j]);
+    dot([x,y],radius,"#333",c);
+    c.fillStyle="#111"; c.fillText(`P${i}${j}`,x,y+size/8-3);
+  }
+  c.textAlign="start";
+}
+function drawWeightBars(u,v,box) {
+  const c=introCurveCtx, w=Math.min(box.width*.75,320), h=Math.min(box.height*.27,100);
+  const left=(box.width-w)/2, top=(box.height-2*h-50)/2;
+  c.font="14px system-ui"; c.fillStyle="#111"; c.textAlign="center";
+  [u,v].forEach((value,row)=>{
+    const baseline=top+row*(h+50)+h, values=weights(3,value);
+    c.fillText(row===0 ? "U · M_B = B³(u)" : "V · M_B = B³(v)",box.width/2,baseline-h-12);
+    line([left,baseline],[left+w,baseline],{color:"#111"},c);
+    values.forEach((weight,i)=>{
+      const x=left+(i+.5)*w/4, barWidth=w/12;
+      c.fillStyle="#333"; c.fillRect(x-barWidth/2,baseline-weight*h,barWidth,weight*h);
+      c.fillStyle="#111"; c.fillText(`B${i}`,x,baseline+18);
+    });
+  });
+  c.textAlign="start";
+}
+function drawStudySlide() {
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
+  introCurveCanvas.width=Math.round(box.width*dpr);
+  introCurveCanvas.height=Math.round(box.height*dpr);
+  introCurveCtx.setTransform(dpr,0,0,dpr,0,0);
+  const left=p=>projectInBox(p,box.width,box.height);
+  const wave=period=>reducedMotion.matches ? .5 : (1-Math.cos(2*Math.PI*introElapsed/period))/2;
+  const u=.1+.8*wave(12000), v=.1+.8*wave(17000);
+  const leftCaption=document.getElementById("intro-curve-caption");
+  const rightCaption=document.getElementById("intro-caption");
+
+  if(slideIndex===3 || slideIndex===7) {
+    const rows=Array.from({length:4},(_,j)=>introPoints.map(row=>row[j]));
+    const reduced=rows.map(row=>bezierCurve(row,u));
+    drawControlGrid(introPoints,false,introCurveCtx,left);
+    rows.forEach(row=>{
+      traceCurve(t=>bezierCurve(row,t),introCurveCtx,left);
+      if(slideIndex===7) drawReduction(row,u,introCurveCtx,left);
+      dot(left(bezierCurve(row,u)),6,"#111",introCurveCtx);
+    });
+    paintPatch(introPoints,14,false);
+    reduced.forEach((p,i)=>{
+      if(i) line(project(reduced[i-1]),project(p),{dash:[5,5],width:1.5},ctx);
+      dot(project(p),5,"#111");
+    });
+    traceCurve(t=>bezierCurve(reduced,t),ctx,project);
+    if(slideIndex===7) drawReduction(reduced,v,ctx,project);
+    dot(project(bezierCurve(reduced,v)),7,"#111");
+    leftCaption.textContent=slideIndex===3 ? "Cztery krzywe · punkty dla u" : "Interpolacje w kierunku u";
+    rightCaption.textContent=slideIndex===3 ? "Krzywa z czterech punktów · S(u,v)" : "Interpolacje w kierunku v · S(u,v)";
+  } else if(slideIndex===4 || slideIndex===9) {
+    if(slideIndex===4) {
+      drawWeightGrid(u,v,box);
+      leftCaption.textContent="Wagi punktów kontrolnych";
+    } else {
+      drawWeightBars(u,v,box);
+      leftCaption.textContent="Wagi Bernsteina w obu kierunkach";
+    }
+    paintPatch(introPoints,14,false);
+    drawControlGrid(introPoints,false);
+    dot(project(surface(introPoints,u,v)),7,"#111");
+    rightCaption.textContent=`Punkt S(u,v) · u = ${u.toFixed(2)}, v = ${v.toFixed(2)}`;
+  } else if(slideIndex===5) {
+    const factor=.75+.5*wave(14000);
+    const transformed=introPoints.map(row=>row.map(p=>[p[0]*factor,p[1],p[2]]));
+    paintPatch(introPoints,14,false,"surface",introCurveCtx,left);
+    drawControlGrid(introPoints,false,introCurveCtx,left);
+    dot(left(surface(introPoints,.5,.5)),7,"#111",introCurveCtx);
+    paintPatch(transformed,14,false);
+    drawControlGrid(transformed,false);
+    dot(project(surface(transformed,.5,.5)),7,"#111");
+    leftCaption.textContent="Płat i siatka kontrolna";
+    rightCaption.textContent="Przekształcenie afiniczne siatki i płata";
+  } else if(slideIndex===6) {
+    const phase=reducedMotion.matches ? 1 : Math.floor((introElapsed%36000)/6000);
+    const fixed=[0,.5,1,0,.5,1][phase], alongU=phase>=3;
+    const moving=reducedMotion.matches ? .5 : wave(6000);
+    const isoU=alongU ? moving : fixed, isoV=alongU ? fixed : moving;
+    drawParameterDomain(isoU,isoV,alongU,false);
+    paintPatch(introPoints,14,false);
+    traceCurve(t=>surface(introPoints,alongU ? t : fixed,alongU ? fixed : t),ctx,project);
+    dot(project(surface(introPoints,isoU,isoV)),7,"#111");
+    const parameter=`${alongU ? "v" : "u"} = ${fixed}`;
+    leftCaption.textContent=`Kwadrat parametrów · ${parameter}`;
+    rightCaption.textContent=`${fixed===0 || fixed===1 ? "Brzeg płata" : "Krzywa na płacie"} · ${parameter}`;
+  } else if(slideIndex===8) {
+    const displacement=reducedMotion.matches ? 2 : 2*wave(14000);
+    const base=introPoints.map(row=>row.map(p=>[...p]));
+    base[1][1][2]=-.4;
+    const changed=base.map(row=>row.map(p=>[...p]));
+    changed[1][1][2]+=displacement;
+    paintPatch(base,14,false,"surface",introCurveCtx,left);
+    drawControlGrid(base,false,introCurveCtx,left);
+    dot(left(surface(base,.5,.5)),7,"#111",introCurveCtx);
+    paintPatch(changed,14,false);
+    drawControlGrid(changed,false);
+    dot(project(changed[1][1]),9,"#111"); dot(project(changed[1][1]),6,"#fff"); dot(project(changed[1][1]),3,"#111");
+    dot(project(surface(changed,.5,.5)),7,"#111");
+    leftCaption.textContent="Płat wyjściowy · punkt S(½,½)";
+    rightCaption.textContent=`ΔP₁₁(z) = ${displacement.toFixed(2).replace(".",",")} · ΔS(z) = ${(displacement*9/64).toFixed(5).replace(".",",")}`;
+  }
+}
+let cachedTeapot=null, cachedTeapotResolution=0;
+function teapotGeometry(resolution) {
+  if(cachedTeapot && cachedTeapotResolution===resolution) return cachedTeapot;
+  const vertices=[], faces=[], boundaries=[];
+  for(let patch=0;patch<32;patch++) {
+    const points=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>{
+      const index=teapotPatchIndices[patch*16+i*4+j]*3;
+      return [(teapotCoordinates[index]-.26)*.8,teapotCoordinates[index+1]*.8,(teapotCoordinates[index+2]-1.575)*.8];
+    }));
+    const start=vertices.length, side=resolution+1;
+    for(let i=0;i<=resolution;i++) for(let j=0;j<=resolution;j++)
+      vertices.push(surface(points,i/resolution,j/resolution));
+    for(let i=0;i<resolution;i++) for(let j=0;j<resolution;j++) {
+      const a=start+i*side+j, b=a+side;
+      faces.push([a,b,b+1],[a,b+1,a+1]);
+    }
+    for(let i=0;i<resolution;i++) {
+      boundaries.push([start+i*side,start+(i+1)*side],[start+i*side+resolution,start+(i+1)*side+resolution],
+        [start+i,start+i+1],[start+resolution*side+i,start+resolution*side+i+1]);
+    }
+  }
+  cachedTeapot={vertices,faces,boundaries};
+  cachedTeapotResolution=resolution;
+  return cachedTeapot;
+}
+function drawTriangles(vertices,faces,target,projection,wireframe,boundaries=[]) {
+  const projected=vertices.map(projection);
+  const visible=faces.map(face=>({face,depth:(projected[face[0]][2]+projected[face[1]][2]+projected[face[2]][2])/3}))
+    .sort((a,b)=>a.depth-b.depth);
+  visible.forEach(({face})=>{
+    const a=vertices[face[0]], b=vertices[face[1]], c=vertices[face[2]];
+    const normal=cross(sub(b,a),sub(c,a)), magnitude=length(normal);
+    if(magnitude<1e-10) return;
+    const light=Math.abs((normal[0]*.3-normal[1]*.4+normal[2]*.85)/magnitude);
+    const shade=Math.round(155+90*Math.min(1,light));
+    const p=face.map(i=>projected[i]);
+    target.beginPath(); target.moveTo(p[0][0],p[0][1]); target.lineTo(p[1][0],p[1][1]); target.lineTo(p[2][0],p[2][1]); target.closePath();
+    target.fillStyle=`rgb(${shade},${shade},${shade})`; target.fill();
+    target.strokeStyle=wireframe ? (slideIndex===24 ? "rgba(70,70,70,.35)" : "#777") : target.fillStyle;
+    target.lineWidth=wireframe ? .55 : .8; target.stroke();
+  });
+  if(!wireframe) boundaries.forEach(([a,b])=>line(projected[a],projected[b],{color:"#555",width:1},target));
+}
+function splineBasis(i,degree,t,knots) {
+  if(degree===0) return knots[i]<=t && t<knots[i+1] ? 1 : 0;
+  const a=knots[i+degree]-knots[i], b=knots[i+degree+1]-knots[i+1];
+  return (a ? (t-knots[i])/a*splineBasis(i,degree-1,t,knots) : 0) +
+    (b ? (knots[i+degree+1]-t)/b*splineBasis(i+1,degree-1,t,knots) : 0);
+}
+function drawSplineExamples(box,wave) {
+  const c=introCurveCtx, leftPoints=[[.08,.72],[.2,.25+.35*wave],[.34,.65],[.5,.3],[.66,.68],[.8,.3],[.92,.62]];
+  const screen=p=>[p[0]*box.width,p[1]*box.height], knots=[0,0,0,0,1,2,3,4,4,4,4];
+  leftPoints.forEach((p,i)=>{
+    if(i) line(screen(leftPoints[i-1]),screen(p),{dash:[5,5],color:"#999"},c);
+    dot(screen(p),i===1 ? 7 : 4,"#111",c);
+  });
+  const curve=t=>{
+    const parameter=Math.min(t*4,4-1e-9);
+    return leftPoints.reduce((sum,p,i)=>add(sum,mul(p,splineBasis(i,3,parameter,knots))),[0,0]);
+  };
+  let previous=curve(0);
+  for(let i=1;i<=120;i++) {
+    const current=curve(i/120); line(screen(previous),screen(current),{width:3,color:"#111"},c); previous=current;
+  }
+  const c2=ctx, size=Math.min(width,height)*.58, origin=[width*.2,height*.78];
+  const project2=p=>[origin[0]+p[0]*size,origin[1]-p[1]*size];
+  const rational=t=>{
+    const b=weights(2,t), w=[1,Math.SQRT1_2,1], points=[[1,0],[1,1],[0,1]];
+    const denom=b.reduce((sum,x,i)=>sum+x*w[i],0);
+    return points.reduce((sum,p,i)=>add(sum,mul(p,b[i]*w[i]/denom)),[0,0]);
+  };
+  const control=[[1,0],[1,1],[0,1]];
+  control.forEach((p,i)=>{if(i) line(project2(control[i-1]),project2(p),{dash:[5,5],color:"#999"},c2);dot(project2(p),4,"#111",c2);});
+  previous=rational(0);
+  for(let i=1;i<=100;i++) {
+    const current=rational(i/100); line(project2(previous),project2(current),{width:3,color:"#111"},c2);previous=current;
+  }
+  dot(project2(rational(wave)),7,"#111",c2);
+}
+function drawChecker(target,boxWidth,boxHeight,u,v) {
+  const size=Math.min(boxWidth,boxHeight)*.66, left=(boxWidth-size)/2, top=(boxHeight-size)/2, n=4;
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++) {
+    target.fillStyle=(i+n-1-j)%2 ? "#444" : "#eee";
+    target.fillRect(left+i*size/n,top+j*size/n,size/n,size/n);
+  }
+  const p=[left+u*size,top+(1-v)*size];
+  dot(p,9,"#fff",target); dot(p,6,"#111",target);
+}
+function drawExtendedSlide() {
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
+  introCurveCanvas.width=Math.round(box.width*dpr); introCurveCanvas.height=Math.round(box.height*dpr);
+  introCurveCtx.setTransform(dpr,0,0,dpr,0,0);
+  const left=p=>projectInBox(p,box.width,box.height);
+  const wave=period=>reducedMotion.matches ? .5 : (1-Math.cos(2*Math.PI*introElapsed/period))/2;
+  const u=.15+.7*wave(12000), v=.15+.7*wave(17000);
+  const leftCaption=document.getElementById("intro-curve-caption"), rightCaption=document.getElementById("intro-caption");
+  if(slideIndex>=10 && slideIndex<=12) {
+    const p=surface(introPoints,u,v), [du,dv]=derivatives(introPoints,u,v), normal=cross(du,dv);
+    paintPatch(introPoints,14,false,"surface",introCurveCtx,left);
+    paintPatch(introPoints,14,false);
+    const tangent=(direction,target,projection,label)=>{
+      if(length(direction)>1e-10) arrow(p,add(p,mul(direction,.8/length(direction))),label,target,projection);
+    };
+    dot(left(p),6,"#111",introCurveCtx); dot(project(p),6,"#111");
+    tangent(du,introCurveCtx,left,"Sᵤ"); tangent(dv,introCurveCtx,left,"Sᵥ");
+    if(slideIndex===10) {
+      drawControlGrid(introPoints,false);
+      tangent(du,ctx,project,"Sᵤ"); tangent(dv,ctx,project,"Sᵥ");
+      leftCaption.textContent="Pochodne w kierunkach u i v";
+      rightCaption.textContent="Styczne i siatka kontrolna";
+    } else {
+      tangent(normal,ctx,project,"N");
+      leftCaption.textContent=slideIndex===11 ? "Wektory styczne" : "Styczne w punkcie powierzchni";
+      rightCaption.textContent=slideIndex===11 ? "Normalna prostopadła do stycznych" : "Normalna zmienia kierunek wraz z punktem";
+    }
+  } else if((slideIndex>=13 && slideIndex<=15) || slideIndex===25) {
+    const res=Math.round(3+7*wave(12000));
+    if(slideIndex===13 || slideIndex===14 || slideIndex===25) {
+      drawControlGrid(introPoints,false,introCurveCtx,left);
+      leftCaption.textContent="Siatka punktów kontrolnych";
+    } else {
+      paintPatch(introPoints,3,true,"surface",introCurveCtx,left);
+      leftCaption.textContent="Podział równomierny · 3 × 3";
+    }
+    paintPatch(introPoints,slideIndex===15 ? 10 : res,true);
+    rightCaption.textContent=slideIndex===15 ? "Podział równomierny · 10 × 10" : `Próbkowanie · ${res} × ${res}`;
+  } else if(slideIndex===16) {
+    drawParameterDomain(.5,.5,true,true);
+    paintPatch(introPoints,14,false);
+    traceCurve(t=>surface(introPoints,.5,t),ctx,project);
+    traceCurve(t=>surface(introPoints,t,.5),ctx,project);
+    leftCaption.textContent="Podział kwadratu parametrów";
+    rightCaption.textContent="Cztery fragmenty tej samej powierzchni";
+  } else if(slideIndex>=17 && slideIndex<=20) {
+    const options=slideIndex===17 ? ["gap","C1"] : slideIndex===20 ? ["G1","C1"] : ["C0","C1"];
+    const captions=slideIndex===17 ? ["Szczelina między płatami","Wspólny gładki brzeg"] :
+      slideIndex===20 ? ["G¹ · styczne proporcjonalne","C¹ · pochodne równe"] :
+      ["C⁰ · wspólny brzeg, załamanie","C¹ · zgodne pochodne"];
+    [introCurveCtx,ctx].forEach((target,k)=>{
+      const projection=k===0 ? left : project;
+      const [a,b]=joinPatches(options[k]==="gap" ? "C0" : options[k]);
+      if(options[k]==="gap") b.forEach(row=>row.forEach(p=>{p[0]+=.4;}));
+      paintPatch(a,10,false,"surface",target,projection); paintPatch(b,10,false,"surface",target,projection);
+      drawControlGrid(a,false,target,projection); drawControlGrid(b,false,target,projection);
+      for(let j=0;j<3;j++) line(projection(a[3][j]),projection(a[3][j+1]),{width:3,color:"#111"},target);
+    });
+    leftCaption.textContent=captions[0]; rightCaption.textContent=captions[1];
+  } else if(slideIndex===21) {
+    drawSplineExamples(box,wave(12000));
+    leftCaption.textContent="B-splajn · lokalny wpływ punktu";
+    rightCaption.textContent="NURBS · dokładny łuk okręgu";
+  } else if(slideIndex===22) {
+    if(typeof teapotPatchIndices==="undefined" || typeof teapotCoordinates==="undefined") {
+      leftCaption.textContent="Błąd: brak danych modelu czajnika."; rightCaption.textContent="Sprawdź plik assets/presentation-models.js.";
+      return;
+    }
+    const mesh=teapotGeometry(state.teapotResolution);
+    drawTriangles(mesh.vertices,mesh.faces,introCurveCtx,left,false,mesh.boundaries);
+    drawTriangles(mesh.vertices,mesh.faces,ctx,project,true);
+    leftCaption.textContent="Utah Teapot · brzegi płatów Béziera";
+    rightCaption.textContent=`Siatka trójkątów · ${state.teapotResolution} × ${state.teapotResolution} na płat`;
+  } else if(slideIndex===23) {
+    const upper=wingPoints(), lower=upper.map(row=>row.map(p=>[p[0],p[1],-.45*p[2]]));
+    paintPatch(upper,12,false,"surface",introCurveCtx,left); drawControlGrid(upper,false,introCurveCtx,left);
+    paintPatch(lower,12,false); paintPatch(upper,12,false);
+    leftCaption.textContent="Płat kontrolny skrzydła";
+    rightCaption.textContent="Uproszczone skrzydło · górna i dolna powierzchnia";
+  } else if(slideIndex===24) {
+    if(typeof headVertices==="undefined" || typeof headFaces==="undefined") {
+      leftCaption.textContent="Błąd: brak danych modelu twarzy."; rightCaption.textContent="Sprawdź plik assets/presentation-models.js.";
+      return;
+    }
+    paintPatch(introPoints,14,false,"surface",introCurveCtx,left); drawControlGrid(introPoints,false,introCurveCtx,left);
+    drawTriangles(headVertices,headFaces,ctx,project,true);
+    leftCaption.textContent="Przykład płata Béziera";
+    rightCaption.textContent="Twarz Blender Studio · siatka trójkątów";
+  } else if(slideIndex===26) {
+    const center=Math.round(50+180*wave(12000));
+    drawGradient(introCurveCtx,box.width,box.height,center,true);
+    drawGradient(ctx,width,height,center,false);
+    leftCaption.textContent="Węzły siatki gradientowej";
+    rightCaption.textContent="Gładkie przejście jasności";
+  } else if(slideIndex===27) {
+    const angle=reducedMotion.matches ? 30 : introElapsed/1000*20;
+    const p=surface(introPoints,u,v), [du,dv]=derivatives(introPoints,u,v), n=cross(du,dv);
+    paintPatch(introPoints,14,false,"surface",introCurveCtx,left);
+    if(length(n)>1e-10) arrow(p,add(p,mul(n,.8/length(n))),"N",introCurveCtx,left);
+    dot(left(p),6,"#111",introCurveCtx);
+    paintPatch(introPoints,24,false,"lighting",ctx,project,angle);
+    leftCaption.textContent="Normalna powierzchni";
+    rightCaption.textContent="Zmiana kierunku światła";
+  } else if(slideIndex===28) {
+    drawChecker(introCurveCtx,box.width,box.height,u,v);
+    paintPatch(introPoints,24,false,"texture");
+    const p=project(surface(introPoints,u,v));
+    dot(p,9,"#fff"); dot(p,6,"#111");
+    leftCaption.textContent="Tekstura w dziedzinie (u,v)";
+    rightCaption.textContent="Tekstura na powierzchni S(u,v)";
+  } else {
+    paintPatch(introPoints,14,false); drawControlGrid(introPoints,false);
+    rightCaption.textContent="Płat Béziera i jego siatka kontrolna";
+  }
+}
+function drawIntro() {
+  paintPatch(introPoints,14,false);
+  if(slideIndex===0) drawControlGrid(introPoints,false);
+  const phase=(introElapsed/1000)%20, part=Math.floor(phase/5);
+  const progress=(1-Math.cos(Math.PI*(phase%5)/5))/2;
+  const u=reducedMotion.matches ? .5 : part===0 ? .15+.7*progress : part===1 ? .85 : part===2 ? .85-.7*progress : .15;
+  const v=reducedMotion.matches ? .5 : part===0 ? .15 : part===1 ? .15+.7*progress : part===2 ? .85 : .85-.7*progress;
+  const alongU=part===0 || part===2;
+  if(slideIndex===0) drawIntroCurve();
+  else drawParameterDomain(u,v,alongU);
+  const label=slideIndex===0 ? "Płat Béziera 3D" : "Punkt S(u,v) na powierzchni";
+  document.getElementById("intro-caption").textContent=reducedMotion.matches ? `${label} · parametry u i v` :
+    `${label} · zmienia się ${alongU ? "u" : "v"}`;
+  const drawIsoCurve=alongU=>{
+    let previous=surface(introPoints,alongU ? 0 : u,alongU ? v : 0);
+    for(let i=1;i<=60;i++) {
+      const current=surface(introPoints,alongU ? i/60 : u,alongU ? v : i/60);
+      line(project(previous),project(current),{width:3,color:"#111"});
+      previous=current;
+    }
+  };
+  drawIsoCurve(alongU);
+  if(reducedMotion.matches) drawIsoCurve(!alongU);
+  dot(project(surface(introPoints,u,v)),7);
+}
+function animateIntro(timestamp) {
+  if(slideIndex<0 || slideIndex>=slides.length) return;
+  if(reducedMotion.matches) { introFrame=null; draw(); return; }
+  if(introStart===null) introStart=timestamp;
+  if(slideIndex<10 || timestamp-introLastPaint>=50) {
+    introElapsed=timestamp-introStart;
+    introLastPaint=timestamp;
+    draw();
+  }
+  introFrame=requestAnimationFrame(animateIntro);
+}
 function draw() {
+  if(slideIndex<0) return;
   const box=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
   width=box.width; height=box.height;
   canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+  if(slideIndex>=10) { drawExtendedSlide(); return; }
+  if(slideIndex>=3) { drawStudySlide(); return; }
+  if(slideIndex===2) { drawControlPointExample(); return; }
+  if(slideIndex<=1) { drawIntro(); return; }
   const mode=slides[slideIndex].mode;
   if(mode==="curve") drawCurve();
   else if(mode==="bernstein") drawBernstein();
@@ -412,16 +936,89 @@ function range(name,label,value,min,max,step) {
   wrapper.append(input,out); controls.append(wrapper);
 }
 function render() {
+  if(introFrame!==null) cancelAnimationFrame(introFrame);
+  introFrame=null; introStart=null; introElapsed=0; introLastPaint=-Infinity; drag=null;
+  document.body.classList.toggle("opening",slideIndex<slides.length);
+  document.body.classList.toggle("cover-slide",slideIndex===-1);
+  document.body.classList.toggle("intro-slide",slideIndex>=0);
+  document.body.classList.toggle("teapot-slide",slideIndex===22);
+  document.body.classList.toggle("source-slide",slideIndex===29);
+  if(slideIndex===-1) {
+    document.title="Płaty Béziera";
+    return;
+  }
   const slide=slides[slideIndex], mode=slide.mode;
+  document.querySelector(".visual").setAttribute("aria-label",slideIndex===0 ? "Animacje krzywej i płata Béziera" : slideIndex===1 ? "Odwzorowanie parametrów na powierzchnię" : slideIndex===2 ? "Siatka kontrolna i płat Béziera" : "Animowane diagramy do slajdu");
   document.title=`${slideIndex+1}. ${slide.title} — Płaty Béziera`;
   document.getElementById("title").textContent=slide.title;
   document.getElementById("presenter").textContent=`Osoba ${slideIndex<12?"A":"B"} · ${slide.time}`;
-  document.getElementById("text").innerHTML=slide.html+`<details><summary>Notatki dla osoby prezentującej</summary><p>${slide.note}</p></details>`;
+  document.getElementById("text").innerHTML=slide.html;
   document.getElementById("counter").textContent=`Slajd ${slideIndex+1} / ${slides.length}`;
   document.getElementById("prev").disabled=slideIndex===0;
   document.getElementById("next").disabled=slideIndex===slides.length-1;
   canvas.setAttribute("aria-label",`Diagram: ${slide.title}`);
   controls.replaceChildren(); reading.textContent="";
+  if(slideIndex>=10) {
+    const descriptions=[
+      ["Styczne wyznaczone przez pochodne cząstkowe","Punkt powierzchni, siatka kontrolna i styczne"],
+      ["Dwa wektory styczne do powierzchni","Normalna prostopadła do płata"],
+      ["Styczne do powierzchni","Zmieniająca się normalna powierzchni"],
+      ["Siatka punktów kontrolnych","Próbki płata połączone w trójkąty"],
+      ["Punkty kontrolne płata","Przykład siatki trójkątów po teselacji"],
+      ["Rzadka siatka trójkątów","Gęsta siatka trójkątów"],
+      ["Kwadrat parametrów podzielony na cztery części","Płat z zaznaczonymi granicami czterech fragmentów"],
+      ["Dwa płaty ze szczeliną","Dwa płaty połączone gładko"],
+      ["Połączenie C⁰ ze wspólnym brzegiem","Połączenie C¹ ze zgodnymi pochodnymi"],
+      ["Połączenie C⁰ z załamaniem","Połączenie C¹ z równymi pochodnymi"],
+      ["Połączenie G¹ z proporcjonalnymi pochodnymi","Połączenie C¹ z równymi pochodnymi"],
+      ["Krzywa B-sklejana z lokalnie przesuwanym punktem","Racjonalny łuk NURBS o kształcie ćwiartki okręgu"],
+      ["Model Utah Teapot z brzegami płatów Béziera","Teselacja modelu Utah Teapot do trójkątów"],
+      ["Siatka kontrolna powierzchni skrzydła","Uproszczony model skrzydła z dwóch powierzchni"],
+      ["Przykładowy płat Béziera","Model głowy Blender Studio przedstawiony jako siatka trójkątów"],
+      ["Siatka kontrolna powierzchni","Siatka trójkątów dla elementu otoczenia gry"],
+      ["Siatka węzłów gradientowych","Interpolowany gradient w skali szarości"],
+      ["Normalna w punkcie powierzchni","Powierzchnia oświetlona zmieniającym się kierunkiem światła"],
+      ["Szachownica w przestrzeni parametrów","Szachownica na płacie z odpowiadającym punktem"],
+      ["","Płat Béziera i siatka punktów kontrolnych"]
+    ][slideIndex-10];
+    introCurveCanvas.setAttribute("aria-label",descriptions[0] || "Diagram");
+    canvas.setAttribute("aria-label",descriptions[1]);
+    if(slideIndex===22) range("teapotResolution","Podziały na płat",state.teapotResolution,2,10,1);
+    draw();
+    if(!reducedMotion.matches) introFrame=requestAnimationFrame(animateIntro);
+    return;
+  }
+  if(slideIndex<=9) {
+    if(slideIndex>=3) {
+      const descriptions=[
+        ["Cztery krzywe Béziera i punkty obliczane dla parametru u", "Krzywa wyznaczona przez cztery punkty i wynik S(u,v) na obracającym się płacie"],
+        ["Wielkość każdego koła przedstawia wagę punktu kontrolnego", "Punkt S(u,v) wyznaczony przez wagi na obracającym się płacie"],
+        ["Wyjściowa siatka kontrolna i płat", "Przekształcenie afiniczne siatki kontrolnej i płata"],
+        ["Punkt i krzywa w kwadracie parametrów", "Odpowiadająca im krzywa lub brzeg na obracającym się płacie"],
+        ["Kolejne interpolacje de Casteljau w kierunku u", "Kolejne interpolacje w kierunku v i wynik S(u,v)"],
+        ["Wyjściowy płat i jego środek", "Zmiana punktu kontrolnego P₁₁ i przesunięcie środka płata"],
+        ["Wagi Bernsteina dla parametrów u i v", "Punkt wyznaczony przez te wagi na obracającym się płacie"]
+      ][slideIndex-3];
+      introCurveCanvas.setAttribute("aria-label",descriptions[0]);
+      canvas.setAttribute("aria-label",descriptions[1]);
+      draw();
+      if(!reducedMotion.matches) introFrame=requestAnimationFrame(animateIntro);
+      return;
+    }
+    introCurveCanvas.setAttribute("aria-label",slideIndex===0 ?
+      "Krzywa Béziera w dwóch wymiarach: punkt porusza się po krzywej wyznaczonej przez cztery punkty kontrolne" :
+      slideIndex===1 ? "Kwadrat parametrów u i v: punkt odpowiada punktowi na powierzchni 3D" :
+      "Obracająca się siatka szesnastu punktów kontrolnych, w której narożniki P₀₀ i P₃₃ na zmianę zmieniają wysokość");
+    document.getElementById("intro-curve-caption").textContent=slideIndex===0 ?
+      "Krzywa Béziera 2D · parametr t" : slideIndex===1 ? "Kwadrat parametrów (u,v)" :
+      "Siatka kontrolna · punkty P₀₀ i P₃₃";
+    canvas.setAttribute("aria-label","Obracający się płat Béziera w trzech wymiarach z siatką punktów kontrolnych i punktem poruszającym się po powierzchni");
+    if(slideIndex===1) canvas.setAttribute("aria-label","Obracająca się powierzchnia 3D z punktem S(u,v) odpowiadającym punktowi w kwadracie parametrów");
+    if(slideIndex===2) canvas.setAttribute("aria-label","Obracający się płat Béziera zmienia kształt wraz z wysokością narożnych punktów kontrolnych P₀₀ i P₃₃");
+    draw();
+    if(!reducedMotion.matches) introFrame=requestAnimationFrame(animateIntro);
+    return;
+  }
   if(mode==="curve" || mode==="bernstein") range("t","t",state.t,0,1,.01);
   else if(mode==="mesh") range("resolution","Podziały",state.resolution,1,24,1);
   else if(mode==="lighting") range("lightAngle","Kierunek światła (°)",state.lightAngle,0,360,1);
@@ -450,26 +1047,28 @@ function render() {
   draw();
 }
 function navigate(index) {
-  const next=Math.max(0,Math.min(slides.length-1,index));
-  if(next!==slideIndex) { slideIndex=next; history.replaceState(null,"",`#/${slideIndex+1}`); render(); }
+  const next=Math.max(-1,Math.min(slides.length-1,index));
+  if(next!==slideIndex) { slideIndex=next; history.replaceState(null,"",slideIndex<0 ? location.pathname+location.search : `#/${slideIndex+1}`); render(); }
 }
 function readHash() {
   const match=location.hash.match(/^#\/(\d+)$/);
-  slideIndex=match ? Math.max(0,Math.min(slides.length-1,Number(match[1])-1)) : 0;
+  slideIndex=match ? Math.max(0,Math.min(slides.length-1,Number(match[1])-1)) : -1;
   render();
 }
 document.getElementById("prev").addEventListener("click",()=>navigate(slideIndex-1));
 document.getElementById("next").addEventListener("click",()=>navigate(slideIndex+1));
 window.addEventListener("hashchange",readHash);
 window.addEventListener("resize",draw);
+reducedMotion.addEventListener("change",()=>{if(slideIndex>=0) render();});
 window.addEventListener("keydown",event=>{
   if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
   if(event.key==="ArrowRight" || event.key==="PageDown") {event.preventDefault();navigate(slideIndex+1);}
   if(event.key==="ArrowLeft" || event.key==="PageUp") {event.preventDefault();navigate(slideIndex-1);}
-  if(event.key==="Home") {event.preventDefault();navigate(0);}
+  if(event.key==="Home") {event.preventDefault();navigate(-1);}
   if(event.key==="End") {event.preventDefault();navigate(slides.length-1);}
 });
 canvas.addEventListener("pointerdown",event=>{
+  if(slideIndex>=0) return;
   const rect=canvas.getBoundingClientRect(), x=event.clientX-rect.left, y=event.clientY-rect.top;
   const mode=slides[slideIndex].mode;
   if(mode==="bernstein" || mode==="gradient") return;

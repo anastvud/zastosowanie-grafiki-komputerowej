@@ -8,6 +8,8 @@
 
 Plan i [interaktywna prezentacja](./platy-beziera-prezentacja.html) mają tę samą numerację. Slajdy 1–22 odpowiadają skryptowi PDF; nowe slajdy 23–29 rozszerzają zastosowania w grafice, a slajd 30 odpowiada podsumowaniu ze skryptu, pierwotnie oznaczonemu jako slajd 23. Względem czasów podanych przy slajdach w skrypcie dodano 6 min 20 s na zastosowania i 30 sekund na przykład liczbowy. Aby zachować zbliżony podział czasu, osoba A przedstawia także slajd 12, przypisany w skrypcie osobie B. Warto przećwiczyć całość z zegarkiem.
 
+Przed slajdem 1 znajduje się nienumerowany slajd tytułowy. Między slajdami przechodzi się strzałkami klawiatury; animacje rozpoczynają się automatycznie. Na slajdzie 23 suwak zmienia liczbę podziałów każdego płata czajnika; po jego użyciu należy przenieść fokus poza suwak, aby strzałkami przejść do następnego slajdu.
+
 Skrypt zakłada, że wcześniej omówiono krzywe Béziera. Nie trzeba więc ponownie wyprowadzać całej teorii krzywych: należy pokazać jej rozszerzenie na dwa parametry.
 
 > **Wzory:** w pliku użyto LaTeX w Markdown (`$...$`, `$$...$$`). Do czytelnego wyświetlenia potrzebny jest podgląd Markdown z obsługą matematyki, np. w aktualnym VS Code. W notacji zgodnej ze skryptem $m$ oznacza stopień w kierunku $u$, a $n$ — w kierunku $v$.
@@ -20,7 +22,7 @@ Skrypt zakłada, że wcześniej omówiono krzywe Béziera. Nie trzeba więc pono
 
 **Co powiedzieć:** Nawiązać do poprzedniego wystąpienia o krzywych. Zapowiedzieć konstrukcję tensorową, pochodne, rendering i łączenie płatów.
 
-**Demonstracja:** Poruszać suwakami $u$ i $v$ na płacie.
+**Demonstracja:** Dwie animacje pokazują jednocześnie krzywą 2D z parametrem $t$ oraz obracający się płat 3D z siatką kontrolną i zmieniającymi się parametrami $u$ oraz $v$.
 
 ### Slajd 2. Powierzchnia parametryczna — 1 min 30 s
 
@@ -33,7 +35,7 @@ $$
 
 **Co powiedzieć:** Kwadrat parametrów odwzorowuje się w przestrzeń 3D. Ustalenie jednego parametru wyznacza krzywą na powierzchni; $u$ i $v$ nie muszą być współrzędnymi $x$ i $y$.
 
-**Demonstracja:** Zmieniać jeden parametr przy drugim stałym.
+**Demonstracja:** Animacja zmienia na przemian $u$ i $v$; odpowiadające sobie punkty w kwadracie parametrów i na obracającej się powierzchni poruszają się jednocześnie.
 
 ### Slajd 3. Od punktów do siatki kontrolnej — 1 min 30 s
 
@@ -41,7 +43,7 @@ $$
 
 **Co powiedzieć:** Cztery narożne punkty kontrolne leżą na płacie; pozostałe na ogół nie. Siatka kontrolna definiuje kształt, ale nie jest powierzchnią.
 
-**Demonstracja:** Przesunąć wewnętrzny punkt w pionie i zaobserwować zmianę płata.
+**Demonstracja:** Animacja przesuwa na zmianę dwa przeciwległe punkty narożne w pionie. Porównaj zmianę siatki kontrolnej i płata w dwóch obracających się widokach.
 
 ### Slajd 4. Płat jako krzywa zbudowana z krzywych — 2 min
 
@@ -52,7 +54,7 @@ $$
 
 **Co powiedzieć:** Można wykonać operacje w odwrotnej kolejności. Iloczyn tensorowy oznacza tu mnożenie jednowymiarowych funkcji bazowych z obu kierunków.
 
-**Demonstracja:** Pokazać kolejne interpolacje na diagramie de Casteljau.
+**Demonstracja:** Animacja pokazuje cztery krzywe i otrzymane z nich punkty, które wyznaczają krzywą w drugim kierunku oraz punkt płata.
 
 ### Slajd 5. Definicja matematyczna płata Béziera — 2 min 30 s
 
@@ -71,7 +73,7 @@ $$
 
 **Co powiedzieć:** Waga punktu kontrolnego jest iloczynem dwóch wielomianów Bernsteina. Dla $m=n=3$ we wzorze występuje 16 składników; nie trzeba ich wszystkich rozwijać.
 
-**Demonstracja:** Wskazać na siatce punkt $\mathbf{P}_{ij}$ i wyjaśnić znaczenie jego indeksów.
+**Demonstracja:** Wielkości kół przedstawiają zmieniające się wagi punktów kontrolnych, a diagram 3D pokazuje odpowiadający im punkt płata.
 
 ### Slajd 6. Najważniejsze własności — 1 min 30 s
 
@@ -87,7 +89,7 @@ $$
 
 **Co powiedzieć:** Punkt płata jest kombinacją wypukłą punktów siatki. Otoczka umożliwia m.in. szybkie odrzucanie fragmentów w testach widoczności i przecięć.
 
-**Demonstracja:** Pokazać płat i jego siatkę; diagram nie rysuje samej otoczki wypukłej.
+**Demonstracja:** Porównać płat i siatkę przed oraz po przekształceniu afinicznym; diagram nie rysuje samej otoczki wypukłej.
 
 ### Slajd 7. Krzywe izoparametryczne i brzegi — 1 min 10 s
 
@@ -100,7 +102,7 @@ $$
 
 **Co powiedzieć:** Brzegi są wyznaczone przez zewnętrzne rzędy siatki. Dzięki temu łączenie płatów można analizować poprzez ich krzywe brzegowe.
 
-**Demonstracja:** Ustawić $u=0$ i zmieniać $v$.
+**Demonstracja:** Animacja pokazuje kolejne brzegi i krzywe wewnętrzne w kwadracie parametrów oraz na płacie.
 
 ### Slajd 8. Algorytm de Casteljau w dwóch wymiarach — 2 min
 
@@ -115,7 +117,7 @@ Kolejno zredukować rzędy siatki dla $u$, a następnie otrzymane punkty dla $v$
 
 **Co powiedzieć:** Wynikiem jest ten sam punkt co w definicji Bernsteina. Algorytm umożliwia też dokładny podział płata, do którego wrócimy na slajdzie 17.
 
-**Demonstracja:** Zmieniać $u$ i $v$ i obserwować kolejne interpolacje.
+**Demonstracja:** Animacja pokazuje kolejne interpolacje w kierunku $u$, a następnie w kierunku $v$.
 
 ### Slajd 9. Przykład liczbowy: środek płata — 2 min 30 s
 
@@ -135,7 +137,7 @@ $$
 
 **Co powiedzieć:** Waga wyjaśnia, dlaczego przesunięcie punktu kontrolnego o dwie jednostki daje mniejszą zmianę położenia środka powierzchni.
 
-**Demonstracja:** Ustawić oba parametry na 0,5. Diagram pokazuje interaktywną siatkę, ale nie odmierza automatycznie przesunięcia o dokładnie dwie jednostki.
+**Demonstracja:** Animacja przesuwa $P_{11}$ o maksymalnie dwie jednostki i pokazuje odpowiadające mu przesunięcie środka płata.
 
 ### Slajd 10. Postać macierzowa — 1 min 10 s
 
@@ -148,7 +150,7 @@ $$
 
 **Co powiedzieć:** $M_B$ jest macierzą bazową krzywej Béziera, a $P$ zawiera punkty kontrolne. Dla implementacji można osobno obliczać współrzędne $x$, $y$ i $z$. To ta sama algebra zastosowana w dwóch kierunkach.
 
-**Demonstracja:** Wskazać dwa kierunki siatki na diagramie.
+**Demonstracja:** Porównać zmieniające się wagi w obu kierunkach z punktem na płacie.
 
 ### Slajd 11. Pochodne cząstkowe — wyprowadzenie — 3 min
 
@@ -191,7 +193,7 @@ $$
 
 **Co powiedzieć:** Iloczyn wektorowy daje kierunek prostopadły do obu stycznych. Znormalizowana normalna jest ważna w modelach oświetlenia. Gdy iloczyn jest zerowy, parametryzacja nie jest regularna i ten wzór nie określa normalnej.
 
-**Demonstracja:** Zmienić parametry punktu i obserwować styczne oraz normalną. Po slajdzie przekazać głos osobie B.
+**Demonstracja:** Obserwować animowany punkt, styczne i normalną. Po slajdzie przekazać głos osobie B.
 
 ## Osoba B — rendering, łączenie płatów i zastosowania
 
@@ -224,7 +226,7 @@ $$
 
 **Co powiedzieć:** Możemy zmieniać liczbę trójkątów bez zmiany matematycznej definicji płata.
 
-**Demonstracja:** Zmieniać suwak „Podziały” i porównać rzadką oraz gęstą siatkę.
+**Demonstracja:** Porównać siatkę kontrolną ze zmieniającą się siatką trójkątów.
 
 ### Slajd 15. Od płata do trójkątów na GPU — 2 min
 
@@ -234,7 +236,7 @@ $$
 
 **Co powiedzieć:** W przykładowym potoku OpenGL opcjonalny *Tessellation Control Shader* może określać poziomy podziału. Generator teselacji tworzy współrzędne parametryczne, a *Tessellation Evaluation Shader* może na ich podstawie obliczyć $\mathbf{S}(u,v)$ i normalną. Generator sam nie zna wzoru płata.
 
-**Demonstracja:** Zmieniać gęstość siatki. Diagram pokazuje wynik próbkowania, nie rzeczywisty potok GPU.
+**Demonstracja:** Animacja zmienia gęstość siatki. Pokazuje wynik próbkowania, nie rzeczywisty potok GPU.
 
 ### Slajd 16. Teselacja adaptacyjna — 1 min 30 s
 
@@ -242,7 +244,7 @@ $$
 
 **Co powiedzieć:** Zbyt mało trójkątów ujawnia wielokątny kształt; zbyt wiele niepotrzebnie zwiększa koszt. Niedopasowanie podziału brzegu może powodować szczeliny.
 
-**Demonstracja:** Suwak pokazuje różne poziomy *równomiernej* teselacji; nie jest to implementacja adaptacyjnej teselacji.
+**Demonstracja:** Dwa widoki porównują poziomy *równomiernej* teselacji; nie jest to implementacja adaptacyjnej teselacji.
 
 ### Slajd 17. Subdivision: dokładny podział płata — 1 min 30 s
 
@@ -250,7 +252,7 @@ $$
 
 **Co powiedzieć:** Przybliżenie pojawia się dopiero po zastąpieniu fragmentów trójkątami. Podział i otoczka wypukła pomagają m.in. w adaptacyjnej teselacji i testowaniu przecięć.
 
-**Demonstracja:** Diagram ilustruje ewaluację de Casteljau; nie pokazuje wyliczonych czterech podpłatów.
+**Demonstracja:** Diagram pokazuje podział kwadratu parametrów i odpowiadające mu cztery fragmenty powierzchni, bez rysowania nowych siatek kontrolnych.
 
 ### Slajd 18. Dlaczego jeden płat nie wystarcza? — 1 min 30 s
 
@@ -258,7 +260,7 @@ $$
 
 **Co powiedzieć:** Na wspólnym brzegu interesuje nas zgodność położenia i płaszczyzn stycznych. Możliwe są szczelina, załamanie albo gładkie przejście.
 
-**Demonstracja:** Pokazać dwa sąsiednie płaty; przełączać dostępne warianty połączenia.
+**Demonstracja:** Porównać płaty ze szczeliną oraz płaty o wspólnym gładkim brzegu.
 
 ### Slajd 19. Ciągłość $C^0$: brak szczeliny — 2 min
 
@@ -271,7 +273,7 @@ $$
 
 **Co powiedzieć:** Wspólny rząd punktów kontrolnych zapewnia identyczny brzeg. Nie zapewnia jeszcze zgodnych płaszczyzn stycznych.
 
-**Demonstracja:** Wybrać $C^0$ i pokazać załamanie.
+**Demonstracja:** Porównać połączenie $C^0$ z załamaniem z gładkim połączeniem $C^1$.
 
 ### Slajd 20. Ciągłość $C^1$: zgodne pochodne — 2 min
 
@@ -285,7 +287,7 @@ $$
 
 **Co powiedzieć:** Poza $C^0$ wymagamy zgodności pochodnych poprzecznych do brzegu. Dla równych stopni sąsiednie punkty są lustrzane względem wspólnego punktu kontrolnego brzegu.
 
-**Demonstracja:** Przełączać $C^0$ i $C^1$.
+**Demonstracja:** Porównać połączenia $C^0$ i $C^1$ w dwóch widokach.
 
 ### Slajd 21. $G^1$ a $C^1$: gładkość i parametryzacja — 1 min 30 s
 
@@ -297,7 +299,7 @@ $$
 
 **Co powiedzieć:** $C^1$ wymaga równych pochodnych, a $G^1$ — zgodności płaszczyzn stycznych przy regularnym połączeniu. Gdy $\lambda\neq1$, może być $G^1$ bez $C^1$. Ogólny warunek $G^1$ dopuszcza także składową wzdłuż brzegu.
 
-**Demonstracja:** Diagram porównuje tylko $C^0$ i $C^1$; nie prezentuje osobnego przypadku $G^1$.
+**Demonstracja:** Diagram porównuje $G^1$ o proporcjonalnych pochodnych z $C^1$ o równych pochodnych.
 
 ### Slajd 22. Ograniczenia: B-splajny i NURBS — 1 min 30 s
 
@@ -305,7 +307,7 @@ $$
 
 **Co powiedzieć:** Powiązać ograniczenia Béziera z praktycznymi reprezentacjami w CAD. Płaty Béziera nadal są podstawą do zrozumienia i przetwarzania bardziej złożonych powierzchni.
 
-**Demonstracja:** Przesunąć punkt kontrolny i wskazać zmianę całego wnętrza płata.
+**Demonstracja:** Porównać lokalny wpływ punktu na krzywą B-sklejaną z dokładnym ćwierćokręgiem NURBS.
 
 ### Slajd 23. Przykład grafiki 3D: Utah Teapot — 1 min
 
@@ -315,7 +317,7 @@ $$
 
 **Co powiedzieć:** Wyjaśnić, że części obiektu można opisać osobnymi płatami, a model później próbkować i renderować. Różne historyczne warianty czajnika mają różną liczbę płatów.
 
-**Demonstracja:** Diagram pokazuje ogólny pojedynczy płat, **nie** model czajnika. Jeśli jest internet, można otworzyć [stronę University of Utah o czajniku](https://graphics.cs.utah.edu/teapot/).
+**Demonstracja:** Obracający się czajnik wykorzystuje 32 płaty Béziera. Suwak zmienia liczbę podziałów na płat; drugi widok pokazuje trójkąty.
 
 ### Slajd 24. CAD/CAM: karoserie i skrzydła — 0 min 50 s
 
@@ -325,7 +327,7 @@ $$
 
 **Co powiedzieć:** Gładkie przejścia i kontrola krzywizny są istotne dla estetyki odbić światła oraz mogą mieć znaczenie dla przepływu. Same płaty nie gwarantują ciągłości krzywizny na złączach: warunki należy osobno narzucić i sprawdzić.
 
-**Demonstracja:** Zmieniać rozpiętość i wypukłość uproszczonego płata przypominającego górną powierzchnię skrzydła. Nie jest to pełny ani aerodynamicznie zweryfikowany model samolotu.
+**Demonstracja:** Obracający się uproszczony model pokazuje górną i dolną powierzchnię skrzydła. Nie jest to aerodynamicznie zweryfikowany model samolotu.
 
 ### Slajd 25. Animacja 3D: kształty organiczne — 0 min 50 s
 
@@ -335,7 +337,7 @@ $$
 
 **Co powiedzieć:** Podobny zamysł kontroli kształtu spotyka się w modelowaniu 3D, ale nie każda deformacja w programach Blender, Maya czy 3ds Max korzysta z płatów Béziera. Stosuje się także siatki wielokątów, subdivision i powierzchnie NURBS.
 
-**Demonstracja:** Przeciągnąć punkt kontrolny wypukłego płata i pokazać zmianę gładkiego kształtu. To schemat fragmentu powierzchni, nie model gotowej postaci.
+**Demonstracja:** Porównać przykładowy płat z modelem głowy Blender Studio. Model głowy jest uproszczoną siatką trójkątów, a nie modelem z płatów Béziera.
 
 ### Slajd 26. Gry: powierzchnie i teselacja — 0 min 50 s
 
@@ -345,7 +347,7 @@ $$
 
 **Co powiedzieć:** W zależności od implementacji poziom szczegółów może zmieniać się wraz z odległością od kamery lub rozmiarem obiektu na ekranie. Teselacja jest ogólną techniką i nie wymaga płatów Béziera; nie należy zakładać, że każdy silnik wykonuje ją automatycznie na GPU.
 
-**Demonstracja:** Zmienić liczbę trójkątów suwakiem. Diagram pokazuje podział równomierny, nie automatyczny system LOD.
+**Demonstracja:** Animacja zmienia liczbę trójkątów. Pokazuje podział równomierny, nie automatyczny system LOD.
 
 ### Slajd 27. Grafika 2D: siatki gradientowe — 0 min 50 s
 
@@ -355,7 +357,7 @@ $$
 
 **Co powiedzieć:** Implementacje mogą stosować różne typy płatów, np. płaty Coonsa, zamiast klasycznych tensorowych płatów Béziera. To pokrewne zastosowanie interpolacji i krzywych, a nie twierdzenie, że każdy gradient mesh jest płatem Béziera.
 
-**Demonstracja:** Zmieniać jasność wyróżnionego punktu w schemacie interpolacji Bernsteina. To ilustracja idei, nie kopia algorytmu konkretnego edytora.
+**Demonstracja:** Animacja zmienia jasność wyróżnionego punktu w schemacie interpolacji Bernsteina. To ilustracja idei, nie kopia algorytmu konkretnego edytora.
 
 ### Slajd 28. Oświetlenie: normalna w praktyce — 1 min
 
@@ -369,7 +371,7 @@ $$
 
 **Co powiedzieć:** $\mathbf{N}$ to jednostkowa normalna, a $\mathbf{L}$ — jednostkowy kierunek do światła. Iloczyn skalarny zależy od kąta padania światła. W przykładzie do składowej rozproszonej dodano stałe oświetlenie otoczenia.
 
-**Demonstracja:** Obrócić kierunek światła suwakiem i obserwować zmianę jasności powierzchni.
+**Demonstracja:** Animacja obraca kierunek światła; obserwować zmianę jasności powierzchni.
 
 ### Slajd 29. Teksturowanie: współrzędne $u$ i $v$ — 1 min
 
@@ -383,7 +385,7 @@ $$
 
 **Co powiedzieć:** Współrzędne parametryczne mogą wskazywać miejsce na obrazie lub wzorze 2D. Szachownica pozwala zauważyć rozciągnięcia; przy wielu płatach trzeba też uważać na szwy tekstury. Mapowanie tekstury nie musi być identyczne z parametrami płata.
 
-**Demonstracja:** Zmieniać liczbę pól proceduralnej szachownicy i obracać powierzchnię.
+**Demonstracja:** Obserwować odpowiadające sobie punkty szachownicy w dziedzinie parametrów i na obracającym się płacie.
 
 ### Slajd 30. Co warto zapamiętać? — 1 min 50 s
 
@@ -397,17 +399,19 @@ $$
 
 **Co powiedzieć:** Podsumować drogę od wzoru przez normalne i teselację do renderowania. Dodatkowe pytania zaplanować po prezentacji.
 
-**Demonstracja:** Powrócić do ogólnego widoku płata i wskazać jego punkty kontrolne.
+**Demonstracja:** Wskazać siatkę kontrolną i źródła na ostatnim slajdzie.
 
 ## Źródła i przygotowanie
 
 - Skrypt wejściowy: *Płaty Béziera — pełny skrypt prezentacji na około 40 minut*, PDF przekazany do tego zadania. Slajdy 1–22 zachowują jego kolejność, z oznaczeniami $m$ i $n$ zgodnymi ze skryptem.
-- Przemysław Kiciak, *Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej*, Wydawnictwo Naukowe PWN. [Strona książki](https://ksiegarnia.pwn.pl/Podstawy-modelowania-krzywych-i-powierzchni,775957528,p.html). Dopisać rok i strony używanego wydania.
+- Przemysław Kiciak, *Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej*, Wydawnictwo Naukowe PWN, ebook 14.10.2019, ISBN 978-83-01-20350-4. [Strona książki](https://ksiegarnia.pwn.pl/Podstawy-modelowania-krzywych-i-powierzchni,775957528,p.html).
 - Patrikalakis, Maekawa, Cho, [Bézier surfaces — MIT Hyperbook](https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html).
 - Khronos, [Tessellation — OpenGL Wiki](https://wikis.khronos.org/opengl/Tessellation).
 - University of Utah, [Utah Teapot](https://graphics.cs.utah.edu/teapot/).
+- three.js, [TeapotGeometry — dane płatów czajnika](https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js), licencja MIT.
+- Blender Studio, Dan Ulrich i inni, [Human Base Meshes: głowa](https://commons.wikimedia.org/wiki/File:Head_(Sculpting)_-_Realistic_by_Dan_Ulrich_(CC0).stl), CC0; uproszczony model na podstawie [wersji OBJ](https://github.com/WoshuaJolk/referenceangle/tree/main/public/models).
 - Blender Manual, [Surface Structure](https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html) i [Introduction to Surfaces](https://docs.blender.org/manual/en/4.2/modeling/surfaces/introduction.html).
 - Inkscape Wiki, [Mesh Gradients](https://wiki.inkscape.org/wiki/Mesh_Gradients).
 - Game Developer, [Curved Surfaces Using Bézier Patches](https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches).
 
-Nowe slajdy 23–29 mają własne skrócone wskazówki powyżej i w notatkach prezentacji; nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce; działa bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.
+Nowe slajdy 23–29 nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce razem z katalogiem `assets/`; modele i animacje działają bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.
