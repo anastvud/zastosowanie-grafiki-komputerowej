@@ -4,11 +4,11 @@
 
 **Czas:** około 45 min 50 s, bez dodatkowych pytań
 
-**Podział:** osoba A — slajdy 1–12, 22 min; osoba B — slajdy 13–29, 23 min 50 s.
+**Podział:** osoba A — slajdy 1–8 i 18–23; osoba B — slajdy 9–17 i 24–28.
 
-Plan i [interaktywna prezentacja](./platy-beziera-prezentacja.html) mają tę samą numerację. Slajdy 1–22 odpowiadają skryptowi PDF; nowe slajdy 23–28 rozszerzają zastosowania w grafice, a slajd 29 zawiera źródła. Względem czasów podanych przy slajdach w skrypcie dodano 5 min 30 s na zastosowania i 30 sekund na przykład liczbowy. Aby zachować zbliżony podział czasu, osoba A przedstawia także slajd 12, przypisany w skrypcie osobie B. Warto przećwiczyć całość z zegarkiem.
+Plan i [interaktywna prezentacja](./platy-beziera-prezentacja.html) mają tę samą numerację. Slajdy 1–21 odpowiadają skryptowi PDF; slajdy 22–27 rozszerzają zastosowania w grafice, a slajd 28 zawiera źródła. Warto przećwiczyć całość z zegarkiem.
 
-Przed slajdem 1 znajduje się nienumerowany slajd tytułowy. Między slajdami przechodzi się strzałkami klawiatury; animacje rozpoczynają się automatycznie. Na slajdzie 23 suwak zmienia liczbę podziałów każdego płata czajnika; po jego użyciu należy przenieść fokus poza suwak, aby strzałkami przejść do następnego slajdu.
+Przed slajdem 1 znajduje się nienumerowany slajd tytułowy. Między slajdami przechodzi się strzałkami klawiatury; animacje rozpoczynają się automatycznie. Na slajdzie 22 suwak zmienia liczbę podziałów każdego płata czajnika; po jego użyciu należy przenieść fokus poza suwak, aby strzałkami przejść do następnego slajdu.
 
 Skrypt zakłada, że wcześniej omówiono krzywe Béziera. Nie trzeba więc ponownie wyprowadzać całej teorii krzywych: należy pokazać jej rozszerzenie na dwa parametry.
 
@@ -148,6 +148,16 @@ $$
 U=[1,u,u^2,u^3],\quad V=[1,v,v^2,v^3].
 $$
 
+$$
+M_B=
+\begin{bmatrix}
+1&0&0&0\\
+-3&3&0&0\\
+3&-6&3&0\\
+-1&3&-3&1
+\end{bmatrix}.
+$$
+
 **Co powiedzieć:** $M_B$ jest macierzą bazową krzywej Béziera, a $P$ zawiera punkty kontrolne. Dla implementacji można osobno obliczać współrzędne $x$, $y$ i $z$. To ta sama algebra zastosowana w dwóch kierunkach.
 
 **Demonstracja:** Porównać zmieniające się wagi w obu kierunkach z punktem na płacie.
@@ -214,9 +224,9 @@ g=\mathbf{N}\cdot\mathbf{S}_{vv},\qquad
 K=\frac{eg-f^2}{EG-F^2}.
 $$
 
-**Co powiedzieć:** To wzór na krzywiznę Gaussa regularnej powierzchni. Nie trzeba go wyprowadzać; istotne jest to, że drugie pochodne pozwalają badać zmiany kształtu i jakość refleksów w CAD.
+**Co powiedzieć:** To wzór na krzywiznę Gaussa regularnej powierzchni: iloraz wyznaczników drugiej i pierwszej formy podstawowej. Dodatnia krzywizna odpowiada lokalnie kształtowi kopuły, a ujemna — siodła.
 
-**Demonstracja:** Diagram pokazuje styczne i normalną, nie oblicza krzywizny.
+**Demonstracja:** Porównać dwa obracające się płaty Béziera: kopułę o dodatniej krzywiźnie i siodło o ujemnej krzywiźnie.
 
 ### Slajd 14. Siatka kontrolna to nie teselacja — 1 min 30 s
 
@@ -301,15 +311,7 @@ $$
 
 **Demonstracja:** Diagram porównuje $G^1$ o proporcjonalnych pochodnych z $C^1$ o równych pochodnych.
 
-### Slajd 22. Ograniczenia: B-splajny i NURBS — 1 min 30 s
-
-**Na slajdzie:** Globalny wpływ punktów pojedynczego płata, rosnący stopień i trudności z rozbudowaną topologią. B-splajny zapewniają bardziej lokalną kontrolę; wymierne NURBS potrafią dokładnie opisywać m.in. łuki okręgów.
-
-**Co powiedzieć:** Powiązać ograniczenia Béziera z praktycznymi reprezentacjami w CAD. Płaty Béziera nadal są podstawą do zrozumienia i przetwarzania bardziej złożonych powierzchni.
-
-**Demonstracja:** Porównać lokalny wpływ punktu na krzywą B-sklejaną z dokładnym ćwierćokręgiem NURBS.
-
-### Slajd 23. Przykład grafiki 3D: Utah Teapot — 1 min
+### Slajd 22. Przykład grafiki 3D: Utah Teapot — 1 min
 
 **Nowy slajd — poza skryptem.**
 
@@ -319,7 +321,7 @@ $$
 
 **Demonstracja:** Obracający się czajnik wykorzystuje 32 płaty Béziera. Suwak zmienia liczbę podziałów na płat; drugi widok pokazuje trójkąty.
 
-### Slajd 24. CAD/CAM: karoserie i skrzydła — 0 min 50 s
+### Slajd 23. CAD/CAM: karoserie i skrzydła — 1 min 15 s
 
 **Nowy slajd — poza skryptem.**
 
@@ -329,7 +331,7 @@ $$
 
 **Demonstracja:** Obracający się uproszczony model pokazuje górną i dolną powierzchnię skrzydła. Nie jest to aerodynamicznie zweryfikowany model samolotu.
 
-### Slajd 25. Gry: powierzchnie i teselacja — 0 min 50 s
+### Slajd 24. Gry: powierzchnie i teselacja — 0 min 50 s
 
 **Nowy slajd — poza skryptem.**
 
@@ -339,7 +341,7 @@ $$
 
 **Demonstracja:** Obracający się łuk tunelu jest jednym płatem Béziera; rura składa się z czterech płatów, których przekrój przybliża okrąg. Próbki płatów tworzą siatkę trójkątów.
 
-### Slajd 26. Grafika 2D: siatki gradientowe — 0 min 50 s
+### Slajd 25. Grafika 2D: siatki gradientowe — 0 min 50 s
 
 **Nowy slajd — poza skryptem.**
 
@@ -349,7 +351,7 @@ $$
 
 **Demonstracja:** Animacja zmienia jasność wyróżnionego punktu w schemacie interpolacji Bernsteina. To ilustracja idei, nie kopia algorytmu konkretnego edytora.
 
-### Slajd 27. Oświetlenie: normalna w praktyce — 1 min
+### Slajd 26. Oświetlenie: normalna w praktyce — 1 min
 
 **Nowy slajd — poza skryptem.**
 
@@ -363,7 +365,7 @@ $$
 
 **Demonstracja:** Animacja obraca kierunek światła; obserwować zmianę jasności powierzchni.
 
-### Slajd 28. Teksturowanie: współrzędne $u$ i $v$ — 1 min
+### Slajd 27. Teksturowanie: współrzędne $u$ i $v$ — 1 min
 
 **Nowy slajd — poza skryptem.**
 
@@ -377,7 +379,7 @@ $$
 
 **Demonstracja:** Obserwować odpowiadające sobie punkty szachownicy w dziedzinie parametrów i na obracającym się płacie.
 
-### Slajd 29. Źródła — 1 min 50 s
+### Slajd 28. Źródła — 1 min 50 s
 
 **Na slajdzie:** Książka Przemysława Kiciaka oraz odnośniki do materiałów wykorzystanych w prezentacji.
 
@@ -395,4 +397,4 @@ $$
 - Inkscape Wiki, [Mesh Gradients](https://wiki.inkscape.org/wiki/Mesh_Gradients).
 - Game Developer, [Curved Surfaces Using Bézier Patches](https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches).
 
-Nowe slajdy 23–28 nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce razem z katalogiem `assets/`; modele i animacje działają bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.
+Slajdy 22–27 nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce; modele i animacje działają bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.
