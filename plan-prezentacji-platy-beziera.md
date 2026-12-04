@@ -2,11 +2,11 @@
 
 **Przedmiot:** Matematyczne podstawy grafiki komputerowej
 
-**Czas:** około 46 min 40 s, bez dodatkowych pytań
+**Czas:** około 45 min 50 s, bez dodatkowych pytań
 
-**Podział:** osoba A — slajdy 1–12, 22 min; osoba B — slajdy 13–30, 24 min 40 s.
+**Podział:** osoba A — slajdy 1–12, 22 min; osoba B — slajdy 13–29, 23 min 50 s.
 
-Plan i [interaktywna prezentacja](./platy-beziera-prezentacja.html) mają tę samą numerację. Slajdy 1–22 odpowiadają skryptowi PDF; nowe slajdy 23–29 rozszerzają zastosowania w grafice, a slajd 30 odpowiada podsumowaniu ze skryptu, pierwotnie oznaczonemu jako slajd 23. Względem czasów podanych przy slajdach w skrypcie dodano 6 min 20 s na zastosowania i 30 sekund na przykład liczbowy. Aby zachować zbliżony podział czasu, osoba A przedstawia także slajd 12, przypisany w skrypcie osobie B. Warto przećwiczyć całość z zegarkiem.
+Plan i [interaktywna prezentacja](./platy-beziera-prezentacja.html) mają tę samą numerację. Slajdy 1–22 odpowiadają skryptowi PDF; nowe slajdy 23–28 rozszerzają zastosowania w grafice, a slajd 29 zawiera źródła. Względem czasów podanych przy slajdach w skrypcie dodano 5 min 30 s na zastosowania i 30 sekund na przykład liczbowy. Aby zachować zbliżony podział czasu, osoba A przedstawia także slajd 12, przypisany w skrypcie osobie B. Warto przećwiczyć całość z zegarkiem.
 
 Przed slajdem 1 znajduje się nienumerowany slajd tytułowy. Między slajdami przechodzi się strzałkami klawiatury; animacje rozpoczynają się automatycznie. Na slajdzie 23 suwak zmienia liczbę podziałów każdego płata czajnika; po jego użyciu należy przenieść fokus poza suwak, aby strzałkami przejść do następnego slajdu.
 
@@ -329,17 +329,7 @@ $$
 
 **Demonstracja:** Obracający się uproszczony model pokazuje górną i dolną powierzchnię skrzydła. Nie jest to aerodynamicznie zweryfikowany model samolotu.
 
-### Slajd 25. Animacja 3D: kształty organiczne — 0 min 50 s
-
-**Nowy slajd — poza skryptem.**
-
-**Na slajdzie:** Punkty kontrolne mogą sterować kształtem gładkiego fragmentu twarzy, ubrania lub innej powierzchni organicznej. Przesunięcie punktu deformuje cały płat.
-
-**Co powiedzieć:** Podobny zamysł kontroli kształtu spotyka się w modelowaniu 3D, ale nie każda deformacja w programach Blender, Maya czy 3ds Max korzysta z płatów Béziera. Stosuje się także siatki wielokątów, subdivision i powierzchnie NURBS.
-
-**Demonstracja:** Porównać przykładowy płat z modelem głowy Blender Studio. Model głowy jest uproszczoną siatką trójkątów, a nie modelem z płatów Béziera.
-
-### Slajd 26. Gry: powierzchnie i teselacja — 0 min 50 s
+### Slajd 25. Gry: powierzchnie i teselacja — 0 min 50 s
 
 **Nowy slajd — poza skryptem.**
 
@@ -347,9 +337,9 @@ $$
 
 **Co powiedzieć:** W zależności od implementacji poziom szczegółów może zmieniać się wraz z odległością od kamery lub rozmiarem obiektu na ekranie. Teselacja jest ogólną techniką i nie wymaga płatów Béziera; nie należy zakładać, że każdy silnik wykonuje ją automatycznie na GPU.
 
-**Demonstracja:** Animacja zmienia liczbę trójkątów. Pokazuje podział równomierny, nie automatyczny system LOD.
+**Demonstracja:** Obracający się łuk tunelu jest jednym płatem Béziera; rura składa się z czterech płatów, których przekrój przybliża okrąg. Próbki płatów tworzą siatkę trójkątów.
 
-### Slajd 27. Grafika 2D: siatki gradientowe — 0 min 50 s
+### Slajd 26. Grafika 2D: siatki gradientowe — 0 min 50 s
 
 **Nowy slajd — poza skryptem.**
 
@@ -359,7 +349,7 @@ $$
 
 **Demonstracja:** Animacja zmienia jasność wyróżnionego punktu w schemacie interpolacji Bernsteina. To ilustracja idei, nie kopia algorytmu konkretnego edytora.
 
-### Slajd 28. Oświetlenie: normalna w praktyce — 1 min
+### Slajd 27. Oświetlenie: normalna w praktyce — 1 min
 
 **Nowy slajd — poza skryptem.**
 
@@ -373,7 +363,7 @@ $$
 
 **Demonstracja:** Animacja obraca kierunek światła; obserwować zmianę jasności powierzchni.
 
-### Slajd 29. Teksturowanie: współrzędne $u$ i $v$ — 1 min
+### Slajd 28. Teksturowanie: współrzędne $u$ i $v$ — 1 min
 
 **Nowy slajd — poza skryptem.**
 
@@ -387,19 +377,11 @@ $$
 
 **Demonstracja:** Obserwować odpowiadające sobie punkty szachownicy w dziedzinie parametrów i na obracającym się płacie.
 
-### Slajd 30. Co warto zapamiętać? — 1 min 50 s
+### Slajd 29. Źródła — 1 min 50 s
 
-**Na slajdzie:**
-1. Dwa parametry i siatka punktów kontrolnych.
-2. Wagi są iloczynami wielomianów Bernsteina.
-3. Pochodne dają styczne i normalną.
-4. Siatka kontrolna nie jest siatką trójkątów.
-5. $C^0$, $C^1$ i $G^1$ opisują różne warunki na złączu.
-6. Geometria płata znajduje zastosowanie w modelowaniu, oświetleniu i teksturowaniu.
+**Na slajdzie:** Książka Przemysława Kiciaka oraz odnośniki do materiałów wykorzystanych w prezentacji.
 
-**Co powiedzieć:** Podsumować drogę od wzoru przez normalne i teselację do renderowania. Dodatkowe pytania zaplanować po prezentacji.
-
-**Demonstracja:** Wskazać siatkę kontrolną i źródła na ostatnim slajdzie.
+**Co powiedzieć:** Przedstawić źródła. Dodatkowe pytania zaplanować po prezentacji.
 
 ## Źródła i przygotowanie
 
@@ -409,9 +391,8 @@ $$
 - Khronos, [Tessellation — OpenGL Wiki](https://wikis.khronos.org/opengl/Tessellation).
 - University of Utah, [Utah Teapot](https://graphics.cs.utah.edu/teapot/).
 - three.js, [TeapotGeometry — dane płatów czajnika](https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js), licencja MIT.
-- Blender Studio, Dan Ulrich i inni, [Human Base Meshes: głowa](https://commons.wikimedia.org/wiki/File:Head_(Sculpting)_-_Realistic_by_Dan_Ulrich_(CC0).stl), CC0; uproszczony model na podstawie [wersji OBJ](https://github.com/WoshuaJolk/referenceangle/tree/main/public/models).
 - Blender Manual, [Surface Structure](https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html) i [Introduction to Surfaces](https://docs.blender.org/manual/en/4.2/modeling/surfaces/introduction.html).
 - Inkscape Wiki, [Mesh Gradients](https://wiki.inkscape.org/wiki/Mesh_Gradients).
 - Game Developer, [Curved Surfaces Using Bézier Patches](https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches).
 
-Nowe slajdy 23–29 nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce razem z katalogiem `assets/`; modele i animacje działają bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.
+Nowe slajdy 23–28 nie występują w istniejącym skrypcie PDF. Otworzyć plik HTML w przeglądarce razem z katalogiem `assets/`; modele i animacje działają bez internetu, z wyjątkiem linków do źródeł. Przygotować dodatkowe 3–5 minut na pytania, jeśli pozwala harmonogram.

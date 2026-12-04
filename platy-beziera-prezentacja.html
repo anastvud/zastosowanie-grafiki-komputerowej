@@ -54,21 +54,21 @@
   body.intro-slide canvas { height: min(45vh, 430px); min-height: 220px; border: 0; }
   body.intro-slide .controls, body.intro-slide .reading, body.intro-slide .hint { display: none; }
   body.teapot-slide .controls { display: flex; justify-content: center; }
-  body.source-slide .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); }
-  body.source-slide .visual { display: block; }
-  body.source-slide .text { font-size: 1rem; }
-  body.source-slide .sources { font-size: .9rem; }
-  body.source-slide .sources ul { display: block; margin: .2rem 0; }
+  body.source-slide .visual { display: none; }
+  body.source-slide .sources ul {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem 2rem; margin: 1.5rem 0;
+  }
+  body.source-slide .isbn { white-space: nowrap; }
   .intro-curve { display: none; }
   body.intro-slide .intro-curve { display: block; }
-  body.source-slide .intro-curve { display: none; }
   .intro-caption { display: none; font-size: 1rem; text-align: center; }
   body.intro-slide .intro-caption { display: block; }
   @media (max-width: 800px) {
     .layout { grid-template-columns: 1fr; }
     canvas { height: 350px; }
     header { flex-wrap: wrap; }
-    body.source-slide .layout { grid-template-columns: 1fr; }
+    body.source-slide .sources ul { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     body.intro-slide .visual { grid-template-columns: 1fr; }
@@ -141,7 +141,7 @@ const slides = [
    html:`<div class="formula">lerp(A,B,t) = (1−t)A + tB</div><ol><li>Interpoluj każdy rząd dla u.</li><li>Otrzymane punkty interpoluj dla v.</li><li>Wynik to S(u,v).</li></ol><p>Algorytm pozwala również dokładnie podzielić płat.</p>`,
    note:"To ta sama ewaluacja co wzór Bernsteina, wykonana za pomocą kolejnych interpolacji."},
   {title:"Przykład liczbowy: środek płata", mode:"surface", time:"2 min 30 s",
-   html:`<p>Dla u=v=½ wagi sześcienne wynoszą [⅛, ⅜, ⅜, ⅛].</p><div class="formula">w<sub>11</sub> = ⅜ · ⅜ = 9/64</div><div class="formula">ΔP<sub>11</sub> = (0,0,2) ⇒ ΔS(½,½) = (0; 0; 0,28125)</div><p>Przesunięcie punktu kontrolnego nie przesuwa powierzchni o tę samą odległość.</p>`,
+   html:`<p>Dla u=v=½ wagi sześcienne wynoszą [⅛, ⅜, ⅜, ⅛].</p><div class="formula">w<sub>11</sub> = ⅜ · ⅜ = 9/64</div><div class="formula">ΔP<sub>11</sub> = (0,0,2) ⇒ ΔS(½,½) = ΔP<sub>11</sub> · w<sub>11</sub> = (0; 0; 0,28125)</div><p>Przesunięcie punktu kontrolnego nie przesuwa powierzchni o tę samą odległość.</p>`,
    note:"Ustaw oba suwaki na 0,5. Diagram pokazuje ogólną interaktywną siatkę; powyższa zmiana wynika z wagi P₁₁, niezależnie od początkowych punktów."},
   {title:"Postać macierzowa", mode:"surface", time:"1 min 10 s",
    html:`<div class="formula">S(u,v) = U M<sub>B</sub> P M<sub>B</sub><sup>T</sup> V<sup>T</sup></div><div class="formula">U = [1, u, u², u³], &nbsp; V = [1, v, v², v³]</div><p>P to macierz punktów kontrolnych; M<sub>B</sub> to macierz bazowa krzywej Béziera.</p>`,
@@ -159,7 +159,7 @@ const slides = [
    html:`<ul><li><strong>Siatka kontrolna:</strong> definiuje płat; jej punkty nie muszą na nim leżeć.</li><li><strong>Siatka teselacji:</strong> wierzchołki próbkowane z S(u,v), połączone w trójkąty.</li></ul><p>Gęstość siatki trójkątów można zmieniać bez zmiany płata.</p>`,
    note:"Zmieniaj liczbę podziałów i podkreśl, że zmienia się przybliżenie, nie wzór płata."},
   {title:"Od płata do trójkątów na GPU", mode:"mesh", time:"2 min",
-   html:`<p><strong>16 punktów → TCS → generator teselacji → TES → trójkąty → rasteryzacja</strong></p><ul><li>TCS może określić poziom podziału.</li><li>Generator tworzy współrzędne parametryczne.</li><li>TES oblicza np. S(u,v) i normalną.</li></ul>`,
+   html:`<p><strong>16 punktów → TCS (Tessellation Control Shader) → generator teselacji → TES (Tessellation Evaluation Shader) → trójkąty → rasteryzacja</strong></p><ul><li>TCS może określić poziom podziału.</li><li>Generator tworzy współrzędne parametryczne.</li><li>TES oblicza np. S(u,v) i normalną.</li></ul>`,
    note:"To przykład potoku OpenGL; TCS jest opcjonalny. Generator nie zna wzoru Béziera — interpretuje go shader TES."},
   {title:"Teselacja adaptacyjna", mode:"mesh", time:"1 min 30 s",
    html:`<ul><li>Poziom podziału zależy np. od rozmiaru płata na ekranie i błędu przybliżenia.</li><li>Sąsiednie płaty wymagają zgodnego próbkowania wspólnej krawędzi.</li></ul><p>Diagram porównuje poziomy równomiernej teselacji; nie implementuje algorytmu adaptacyjnego.</p>`,
@@ -188,12 +188,9 @@ const slides = [
   {title:"CAD/CAM: karoserie i skrzydła", mode:"wing", time:"50 s",
    html:`<ul><li>Powierzchnie parametryczne służą do projektowania karoserii i skrzydeł.</li><li>W CAD/CAM często używa się B-splajnów i NURBS.</li><li>Gładkość złączy i krzywiznę należy sprawdzić.</li></ul><p>Uproszczony model skrzydła.</p>`,
    note:"Zmień rozpiętość i wypukłość. Ciągłość krzywizny wpływa na wygląd refleksów i może mieć znaczenie dla przepływu; sam wybór Béziera jej nie gwarantuje."},
-  {title:"Animacja 3D: kształty organiczne", mode:"organic", time:"50 s",
-   html:`<ul><li>Siatki kontrolne pozwalają kształtować powierzchnie organiczne.</li><li>W modelowaniu twarzy stosuje się też siatki wielokątów i subdivision.</li></ul><p>Model Blender Studio: siatka trójkątów, nie płaty Béziera.</p>`,
-   note:"Przeciągnij punkt kontrolny. Blender, Maya i 3ds Max obsługują różne reprezentacje; nie utożsamiaj wszystkich narzędzi do deformacji z płatami Béziera."},
   {title:"Gry: powierzchnie i teselacja", mode:"mesh", time:"50 s",
-   html:`<ul><li>Niektóre silniki używały płatów Béziera do łuków, rur lub elementów otoczenia.</li><li>Próbkowanie płata daje siatkę trójkątów do renderowania.</li><li>Poziom podziału może zależeć od wymaganego poziomu szczegółów.</li></ul><p>Przykład pokazuje równomierny podział.</p>`,
-   note:"Zmień poziom podziału. Nie sugeruj, że każdy silnik gry stosuje Béziera lub automatycznie wykonuje adaptację na GPU."},
+   html:`<ul><li>Płaty Béziera mogą tworzyć łuki i rury w otoczeniu gry.</li><li>Próbkowanie płatów daje siatkę trójkątów do renderowania.</li></ul>`,
+   note:"Porównaj łuk z jednym płatem i rurę z czterema płatami. Przekrój rury przybliża okrąg; nie każdy silnik gry używa płatów Béziera."},
   {title:"Grafika 2D: siatki gradientowe", mode:"gradient", time:"50 s",
    html:`<ul><li>Siatki gradientowe służą do gładkiego cieniowania obiektów wektorowych.</li><li>Węzły i zakrzywione brzegi pozwalają sterować kształtem oraz barwami.</li></ul><p>Schemat interpolacji, nie konkretny edytor.</p>`,
    note:"Zmieniaj jasność środkowego punktu. Implementacje siatek gradientowych różnią się: mogą używać np. płatów Coonsa, a nie klasycznych płatów tensorowych Béziera."},
@@ -203,9 +200,9 @@ const slides = [
   {title:"Teksturowanie: współrzędne u i v", mode:"texture", time:"1 min",
    html:`<p>Parametry płata można wykorzystać jako współrzędne tekstury:</p><div class="formula">T(u,v) = (u,v)</div><ul><li>Każdy punkt S(u,v) otrzymuje wartość wzoru 2D.</li><li>Rozkład wzoru pokazuje także rozciągnięcie parametryzacji.</li></ul><p>Szachownica jest proceduralna; odwzorowanie tekstury nie musi być zawsze identyczne z parametrami płata.</p>`,
    note:"Zmień liczbę pól szachownicy i obróć płat. W złożonym modelu różne płaty mogą wymagać uzgodnienia szwów tekstury."},
-  {title:"Co warto zapamiętać?", mode:"surface", time:"1 min 50 s",
-   html:`<ol><li>Dwa parametry i siatka punktów kontrolnych.</li><li>Wagi są iloczynami wielomianów Bernsteina.</li><li>Pochodne dają styczne i normalne.</li><li>Siatka kontrolna nie jest siatką trójkątów.</li><li>C⁰, C¹ i G¹ opisują zgodność na złączu.</li></ol><div class="sources"><h2>Źródła</h2><p>Przemysław Kiciak, <em>Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej</em>, PWN, ebook: 14.10.2019, ISBN 978-83-01-20350-4.</p><ul><li><a href="https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html">MIT Hyperbook — Bézier surfaces</a> · <a href="https://wikis.khronos.org/opengl/Tessellation">Khronos — tessellation</a></li><li><a href="https://graphics.cs.utah.edu/teapot/">University of Utah — Utah Teapot</a> · <a href="https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js">three.js — dane czajnika (MIT)</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Head_(Sculpting)_-_Realistic_by_Dan_Ulrich_(CC0).stl">Blender Studio — model twarzy (CC0)</a> · <a href="https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html">Blender Manual — powierzchnie</a></li><li><a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape — gradienty</a> · <a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Game Developer — płaty w grach</a></li></ul></div>`,
-   note:"Podsumuj drogę od wzoru przez normalne i teselację do renderowania. Pytania przewidziano po prezentacji."}
+  {title:"Źródła", mode:"surface", time:"1 min 50 s",
+   html:`<div class="sources"><p>Przemysław Kiciak, <em>Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej</em>, PWN, ebook: 14.10.2019, <span class="isbn">ISBN 978-83-01-20350-4</span>.</p><ul><li><a href="https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html">MIT Hyperbook — Bézier surfaces</a></li><li><a href="https://wikis.khronos.org/opengl/Tessellation">Khronos — tessellation</a></li><li><a href="https://graphics.cs.utah.edu/teapot/">University of Utah — Utah Teapot</a></li><li><a href="https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js">three.js — dane czajnika (MIT)</a></li><li><a href="https://docs.blender.org/manual/en/4.5/modeling/surfaces/structure.html">Blender Manual — powierzchnie</a></li><li><a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape — gradienty</a></li><li><a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Game Developer — płaty w grach</a></li></ul></div>`,
+   note:"Przedstaw źródła wykorzystane w prezentacji."}
 ];
 
 const canvas = document.getElementById("graph");
@@ -259,7 +256,7 @@ function project(p) {
 }
 function projectInBox(p,boxWidth,boxHeight) {
   const animated=slideIndex>=0 && slideIndex<slides.length;
-  const yaw=animated ? (slideIndex===24 ? Math.PI-.15 : -.6)+(reducedMotion.matches ? 0 : introElapsed/40000*2*Math.PI) : state.yaw;
+  const yaw=animated ? (slideIndex===24 ? 1.15 : -.6)+(reducedMotion.matches ? 0 : introElapsed/40000*2*Math.PI) : state.yaw;
   const pitch=slideIndex>=2 && animated ? .35 : animated ? .65 : state.pitch;
   const x = p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw);
   const depth = p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw);
@@ -404,7 +401,7 @@ function drawGradient(target=ctx,boxWidth=width,boxHeight=height,center=state.gr
       i===1 && j===1 ? center : 45+25*(i+j)];
   }));
   const toScreen=p=>[p[0]*boxWidth,p[1]*boxHeight];
-  const steps=slideIndex===26 ? 24 : 36;
+  const steps=slideIndex===25 ? 24 : 36;
   for(let i=0;i<steps;i++) for(let j=0;j<steps;j++) {
     const u=i/steps,v=j/steps;
     const polygon=[surface(points,u,v),surface(points,(i+1)/steps,v),
@@ -695,23 +692,26 @@ function teapotGeometry(resolution) {
   cachedTeapotResolution=resolution;
   return cachedTeapot;
 }
-function drawTriangles(vertices,faces,target,projection,wireframe,boundaries=[]) {
+function drawTriangles(vertices,faces,target,projection,wireframe,boundaries=[],occludeBoundaries=false) {
   const projected=vertices.map(projection);
-  const visible=faces.map(face=>({face,depth:(projected[face[0]][2]+projected[face[1]][2]+projected[face[2]][2])/3}))
-    .sort((a,b)=>a.depth-b.depth);
-  visible.forEach(({face})=>{
+  const visible=faces.map(face=>({face,depth:(projected[face[0]][2]+projected[face[1]][2]+projected[face[2]][2])/3}));
+  if(occludeBoundaries) boundaries.forEach(edge=>visible.push({edge,depth:(projected[edge[0]][2]+projected[edge[1]][2])/2+.02}));
+  visible.sort((a,b)=>a.depth-b.depth);
+  visible.forEach(({face,edge})=>{
+    if(edge) { line(projected[edge[0]],projected[edge[1]],{color:"#555",width:1},target); return; }
     const a=vertices[face[0]], b=vertices[face[1]], c=vertices[face[2]];
     const normal=cross(sub(b,a),sub(c,a)), magnitude=length(normal);
     if(magnitude<1e-10) return;
     const light=Math.abs((normal[0]*.3-normal[1]*.4+normal[2]*.85)/magnitude);
-    const shade=Math.round(155+90*Math.min(1,light));
+    const inward=occludeBoundaries && projection(add(a,normal))[2]>projected[face[0]][2];
+    const shade=Math.round((inward ? 75 : 155)+(inward ? 55 : 90)*Math.min(1,light));
     const p=face.map(i=>projected[i]);
     target.beginPath(); target.moveTo(p[0][0],p[0][1]); target.lineTo(p[1][0],p[1][1]); target.lineTo(p[2][0],p[2][1]); target.closePath();
     target.fillStyle=`rgb(${shade},${shade},${shade})`; target.fill();
-    target.strokeStyle=wireframe ? (slideIndex===24 ? "rgba(70,70,70,.35)" : "#777") : target.fillStyle;
+    target.strokeStyle=wireframe ? "#777" : target.fillStyle;
     target.lineWidth=wireframe ? .55 : .8; target.stroke();
   });
-  if(!wireframe) boundaries.forEach(([a,b])=>line(projected[a],projected[b],{color:"#555",width:1},target));
+  if(!wireframe && !occludeBoundaries) boundaries.forEach(([a,b])=>line(projected[a],projected[b],{color:"#555",width:1},target));
 }
 function splineBasis(i,degree,t,knots) {
   if(degree===0) return knots[i]<=t && t<knots[i+1] ? 1 : 0;
@@ -758,6 +758,30 @@ function drawChecker(target,boxWidth,boxHeight,u,v) {
   const p=[left+u*size,top+(1-v)*size];
   dot(p,9,"#fff",target); dot(p,6,"#111",target);
 }
+const archPoints=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>
+  [-1.1+2.2*i/3,-1.5+j,[-.9,1.5,1.5,-.9][j]]));
+function makePipeGeometry(resolution) {
+  const vertices=[], faces=[], boundaries=[];
+  const k=4*(Math.sqrt(2)-1)/3, quarter=[[1,0],[1,k],[k,1],[0,1]];
+  for(let patch=0;patch<4;patch++) {
+    const angle=patch*Math.PI/2, c=Math.cos(angle), s=Math.sin(angle);
+    const points=Array.from({length:4},(_,i)=>quarter.map(([y,z])=>
+      [-1.6+3.2*i/3,c*y-s*z,s*y+c*z]));
+    const start=vertices.length, side=resolution+1;
+    for(let i=0;i<=resolution;i++) for(let j=0;j<=resolution;j++)
+      vertices.push(surface(points,i/resolution,j/resolution));
+    for(let i=0;i<resolution;i++) for(let j=0;j<resolution;j++) {
+      const a=start+i*side+j, b=a+side;
+      faces.push([a,b,b+1],[a,b+1,a+1]);
+    }
+    for(let i=0;i<resolution;i++) {
+      boundaries.push([start+i*side,start+(i+1)*side],[start+i*side+resolution,start+(i+1)*side+resolution],
+        [start+i,start+i+1],[start+resolution*side+i,start+resolution*side+i+1]);
+    }
+  }
+  return {vertices,faces,boundaries};
+}
+const pipeGeometry=makePipeGeometry(12);
 function drawExtendedSlide() {
   const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
   introCurveCanvas.width=Math.round(box.width*dpr); introCurveCanvas.height=Math.round(box.height*dpr);
@@ -785,9 +809,9 @@ function drawExtendedSlide() {
       leftCaption.textContent=slideIndex===11 ? "Wektory styczne" : "Styczne w punkcie powierzchni";
       rightCaption.textContent=slideIndex===11 ? "Normalna prostopadła do stycznych" : "Normalna zmienia kierunek wraz z punktem";
     }
-  } else if((slideIndex>=13 && slideIndex<=15) || slideIndex===25) {
+  } else if(slideIndex>=13 && slideIndex<=15) {
     const res=Math.round(3+7*wave(12000));
-    if(slideIndex===13 || slideIndex===14 || slideIndex===25) {
+    if(slideIndex===13 || slideIndex===14) {
       drawControlGrid(introPoints,false,introCurveCtx,left);
       leftCaption.textContent="Siatka punktów kontrolnych";
     } else {
@@ -838,21 +862,18 @@ function drawExtendedSlide() {
     leftCaption.textContent="Płat kontrolny skrzydła";
     rightCaption.textContent="Uproszczone skrzydło · górna i dolna powierzchnia";
   } else if(slideIndex===24) {
-    if(typeof headVertices==="undefined" || typeof headFaces==="undefined") {
-      leftCaption.textContent="Błąd: brak danych modelu twarzy."; rightCaption.textContent="Sprawdź plik assets/presentation-models.js.";
-      return;
-    }
-    paintPatch(introPoints,14,false,"surface",introCurveCtx,left); drawControlGrid(introPoints,false,introCurveCtx,left);
-    drawTriangles(headVertices,headFaces,ctx,project,true);
-    leftCaption.textContent="Przykład płata Béziera";
-    rightCaption.textContent="Twarz Blender Studio · siatka trójkątów";
-  } else if(slideIndex===26) {
+    paintPatch(archPoints,14,false,"surface",introCurveCtx,left);
+    drawControlGrid(archPoints,false,introCurveCtx,left);
+    drawTriangles(pipeGeometry.vertices,pipeGeometry.faces,ctx,project,false,pipeGeometry.boundaries,true);
+    leftCaption.textContent="Łuk tunelu · płat i siatka kontrolna";
+    rightCaption.textContent="Rura · cztery płaty Béziera";
+  } else if(slideIndex===25) {
     const center=Math.round(50+180*wave(12000));
     drawGradient(introCurveCtx,box.width,box.height,center,true);
     drawGradient(ctx,width,height,center,false);
     leftCaption.textContent="Węzły siatki gradientowej";
     rightCaption.textContent="Gładkie przejście jasności";
-  } else if(slideIndex===27) {
+  } else if(slideIndex===26) {
     const angle=reducedMotion.matches ? 30 : introElapsed/1000*20;
     const p=surface(introPoints,u,v), [du,dv]=derivatives(introPoints,u,v), n=cross(du,dv);
     paintPatch(introPoints,14,false,"surface",introCurveCtx,left);
@@ -861,16 +882,13 @@ function drawExtendedSlide() {
     paintPatch(introPoints,24,false,"lighting",ctx,project,angle);
     leftCaption.textContent="Normalna powierzchni";
     rightCaption.textContent="Zmiana kierunku światła";
-  } else if(slideIndex===28) {
+  } else if(slideIndex===27) {
     drawChecker(introCurveCtx,box.width,box.height,u,v);
     paintPatch(introPoints,24,false,"texture");
     const p=project(surface(introPoints,u,v));
     dot(p,9,"#fff"); dot(p,6,"#111");
     leftCaption.textContent="Tekstura w dziedzinie (u,v)";
     rightCaption.textContent="Tekstura na powierzchni S(u,v)";
-  } else {
-    paintPatch(introPoints,14,false); drawControlGrid(introPoints,false);
-    rightCaption.textContent="Płat Béziera i jego siatka kontrolna";
   }
 }
 function drawIntro() {
@@ -910,7 +928,7 @@ function animateIntro(timestamp) {
   introFrame=requestAnimationFrame(animateIntro);
 }
 function draw() {
-  if(slideIndex<0) return;
+  if(slideIndex<0 || slideIndex===slides.length-1) return;
   const box=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
   width=box.width; height=box.height;
   canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
@@ -942,7 +960,7 @@ function render() {
   document.body.classList.toggle("cover-slide",slideIndex===-1);
   document.body.classList.toggle("intro-slide",slideIndex>=0);
   document.body.classList.toggle("teapot-slide",slideIndex===22);
-  document.body.classList.toggle("source-slide",slideIndex===29);
+  document.body.classList.toggle("source-slide",slideIndex===slides.length-1);
   if(slideIndex===-1) {
     document.title="Płaty Béziera";
     return;
@@ -958,6 +976,7 @@ function render() {
   document.getElementById("next").disabled=slideIndex===slides.length-1;
   canvas.setAttribute("aria-label",`Diagram: ${slide.title}`);
   controls.replaceChildren(); reading.textContent="";
+  if(slideIndex===slides.length-1) return;
   if(slideIndex>=10) {
     const descriptions=[
       ["Styczne wyznaczone przez pochodne cząstkowe","Punkt powierzchni, siatka kontrolna i styczne"],
@@ -974,12 +993,10 @@ function render() {
       ["Krzywa B-sklejana z lokalnie przesuwanym punktem","Racjonalny łuk NURBS o kształcie ćwiartki okręgu"],
       ["Model Utah Teapot z brzegami płatów Béziera","Teselacja modelu Utah Teapot do trójkątów"],
       ["Siatka kontrolna powierzchni skrzydła","Uproszczony model skrzydła z dwóch powierzchni"],
-      ["Przykładowy płat Béziera","Model głowy Blender Studio przedstawiony jako siatka trójkątów"],
-      ["Siatka kontrolna powierzchni","Siatka trójkątów dla elementu otoczenia gry"],
+      ["Łuk tunelu z płata Béziera i jego siatka kontrolna","Rura z czterech płatów Béziera"],
       ["Siatka węzłów gradientowych","Interpolowany gradient w skali szarości"],
       ["Normalna w punkcie powierzchni","Powierzchnia oświetlona zmieniającym się kierunkiem światła"],
-      ["Szachownica w przestrzeni parametrów","Szachownica na płacie z odpowiadającym punktem"],
-      ["","Płat Béziera i siatka punktów kontrolnych"]
+      ["Szachownica w przestrzeni parametrów","Szachownica na płacie z odpowiadającym punktem"]
     ][slideIndex-10];
     introCurveCanvas.setAttribute("aria-label",descriptions[0] || "Diagram");
     canvas.setAttribute("aria-label",descriptions[1]);
