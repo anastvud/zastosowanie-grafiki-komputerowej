@@ -82,6 +82,16 @@
     body.intro-slide .visual { grid-template-columns: 1fr; }
     body.intro-slide canvas { height: 260px; }
   }
+  .slide-source {font-size:.76rem;color:#555;margin:.45rem 0 0;border-top:1px solid #ddd;padding-top:.35rem;}
+  .frac {display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35;max-width:100%;}
+  .frac > span:first-child {border-bottom:1px solid currentColor;padding:0 .25em .15em;}
+  .frac > span:last-child {padding:.15em .25em 0;}
+  body.extra-slide .formula {margin:.3rem 0;padding:.4rem;font-size:1.05em;}
+  body.extra-slide canvas {height:min(38vh,360px);min-height:190px;}
+  body.extra-slide .text {font-size:clamp(1rem,1.35vw,1.3rem);}
+  body.extra-slide h1 {margin-bottom:.5rem;}
+  body.extra-slide .controls {display:flex;justify-content:center;}
+  body.source-slide .slide-source {display:none;}
 </style>
 </head>
 <body>
@@ -109,6 +119,7 @@
       </div>
     </section>
   </div>
+  <p class="slide-source" id="slide-source"></p>
   </div>
 </main>
 <footer>
@@ -168,7 +179,7 @@ const slides = [
    html:`<ul><li>Płat dwusześcienny: stopień 3 w u i v.</li><li>Siatka kontrolna: 4 × 4 = 16 punktów P<sub>ij</sub>.</li><li>Narożniki leżą na płacie; pozostałe punkty zwykle nie.</li></ul>`,
    note:"Obserwuj przesuwanie punktów narożnych. Siatka kontrolna określa kształt, ale nie jest samą powierzchnią."},
   {title:"Płat jako krzywa zbudowana z krzywych", mode:"casteljau", time:"2 min",
-   html:`<ol><li>Ustal u i oblicz punkt na każdej krzywej wyznaczonej przez rząd siatki.</li><li>Otrzymane punkty tworzą siatkę kontrolną krzywej w kierunku v.</li><li>Oblicz punkt tej krzywej dla wybranego v.</li></ol><p>Kolejność kierunków można zamienić.</p>`,
+   html:`<ol><li>Ustal u i oblicz punkt na każdej krzywej wyznaczonej przez rząd siatki.</li><li>Otrzymane punkty tworzą wielobok kontrolny krzywej w kierunku v.</li><li>Oblicz punkt tej krzywej dla wybranego v.</li></ol><p>Kolejność kierunków można zamienić.</p>`,
    note:"Algorytm w diagramie pokazuje kolejne interpolacje w obu kierunkach; ta sama konstrukcja prowadzi do iloczynu baz."},
   {title:"Definicja matematyczna płata Béziera", mode:"surface", time:"2 min 30 s",
    html:`<div class="formula">S(u,v) = Σ<sub>i=0…m</sub> Σ<sub>j=0…n</sub> B<sub>i</sub><sup>m</sup>(u) B<sub>j</sub><sup>n</sup>(v) P<sub>ij</sub></div><div class="formula">B<sub>i</sub><sup>m</sup>(t) = (m nad i) t<sup>i</sup>(1−t)<sup>m−i</sup></div><p>m i n to stopnie odpowiednio w u i v. Waga punktu jest iloczynem dwóch wielomianów Bernsteina.</p>`,
@@ -193,7 +204,7 @@ const slides = [
    note:"Omów przeindeksowanie i geometryczne znaczenie różnic punktów. Normalną omówimy na następnym slajdzie."},
   {title:"Płaszczyzna styczna i normalna", mode:"normal", time:"2 min",
    html:`<div class="formula">N = (S<sub>u</sub> × S<sub>v</sub>) / ||S<sub>u</sub> × S<sub>v</sub>||</div><p>Normalna wskazuje orientację powierzchni i jest potrzebna do obliczania oświetlenia.</p><p>Gdy iloczyn wektorowy jest zerowy, parametryzacja nie jest regularna i wzór nie określa normalnej.</p>`,
-   note:"Wektory styczne rozpinają płaszczyznę styczną. Odwrócenie kolejności iloczynu odwraca kierunek normalnej. Po tym slajdzie przekaż głos drugiej osobie."},
+   note:"Wektory styczne rozpinają płaszczyznę styczną. Odwrócenie kolejności iloczynu odwraca kierunek normalnej. "},
   {title:"Krzywizna powierzchni", mode:"normal", time:"1 min 30 s",
    html:`<div class="formula">E=S<sub>u</sub>·S<sub>u</sub>, F=S<sub>u</sub>·S<sub>v</sub>, G=S<sub>v</sub>·S<sub>v</sub><br>e=N·S<sub>uu</sub>, f=N·S<sub>uv</sub>, g=N·S<sub>vv</sub></div><div class="formula">K = (eg−f²) / (EG−F²)</div><p>Krzywizna dodatnia: kopuła. Krzywizna ujemna: siodło.</p>`,
    note:"Krzywizna Gaussa jest ilorazem wyznaczników dwóch form. Przykładowe płaty mają odpowiednio dodatnią i ujemną krzywiznę."},
@@ -216,16 +227,16 @@ const slides = [
    html:`<div class="formula">A(1,v) = B(0,v)</div><div class="formula">A<sub>3j</sub> = B<sub>0j</sub>, &nbsp; j=0,…,3</div><p>Wspólny brzeg nie gwarantuje gładkiego przejścia.</p>`,
    note:"Przełącz na C⁰ i pokaż załamanie na wspólnej krawędzi."},
   {title:"Ciągłość C¹: zgodne pochodne", mode:"join", time:"2 min",
-   html:`<p>Oprócz C⁰, dla zgodnej parametryzacji:</p><div class="formula">A<sub>u</sub>(1,v) = B<sub>u</sub>(0,v)</div><div class="formula">B<sub>1j</sub> − B<sub>0j</sub> = A<sub>3j</sub> − A<sub>2j</sub></div><p>Przy równym stopniu sąsiednie punkty są lustrzane względem wspólnego punktu brzegu.</p>`,
+   html:`<p>Oprócz C⁰, dla zgodnej parametryzacji:</p><div class="formula">A<sub>u</sub>(1,v) = B<sub>u</sub>(0,v)</div><div class="formula">B<sub>1j</sub> − B<sub>0j</sub> = A<sub>3j</sub> − A<sub>2j</sub></div><p>Przy równym stopniu punkt brzegu jest środkiem odcinka między sąsiednimi punktami.</p>`,
    note:"Przełącz C⁰/C¹. Warunek obowiązuje dla każdego j przy zgodnej orientacji parametrów."},
   {title:"G¹ a C¹: gładkość i parametryzacja", mode:"join", time:"1 min 30 s",
    html:`<p>C¹ wymaga zgodności pochodnych. G¹ przy regularnym połączeniu wymaga zgodności płaszczyzn stycznych.</p><div class="formula">B<sub>u</sub>(0,v) = λ A<sub>u</sub>(1,v), &nbsp; λ &gt; 0</div><p>To prosty przypadek wystarczający dla G¹; gdy λ ≠ 1, pochodne mogą się różnić.</p>`,
-   note:"Ogólne G¹ dopuszcza także składową wzdłuż brzegu. Diagram przełącza tylko C⁰ i C¹, nie pokazuje osobnego przykładu G¹."},
+   note:"Ogólne G¹ dopuszcza także składową wzdłuż brzegu. Diagram porównuje G¹ i C¹."},
   {title:"Przykład grafiki 3D: Utah Teapot", mode:"surface", time:"1 min",
    html:`<p>Martin Newell zbudował w 1975 r. model czajnika z płatów Béziera.</p><ul><li>Wiele płatów opisuje różne części obiektu.</li><li>Gęstość próbkowania zmienia dokładność siatki trójkątów.</li></ul>`,
    note:"Przywołaj czajnik jako historyczny przykład modelu powierzchniowego. Późniejsze wersje różnią się liczbą płatów."},
   {title:"CAD/CAM: karoserie i skrzydła", mode:"wing", time:"1 min 15 s",
-   html:`<ul><li>Powierzchnie parametryczne służą do projektowania karoserii i skrzydeł.</li><li>Gładkość złączy i krzywiznę należy sprawdzić.</li><li>B-splajny: lokalna kontrola kształtu.</li><li>NURBS: dokładna reprezentacja m.in. łuków okręgów.</li></ul><p>Uproszczony model skrzydła.</p>`,
+   html:`<ul><li>Powierzchnie parametryczne służą do projektowania karoserii i skrzydeł.</li></ul><p>Uproszczony model skrzydła.</p>`,
    note:"Wskaż siatkę kontrolną i uproszczone skrzydło. B-splajny i NURBS omów jako krótką ciekawostkę w kontekście CAD."},
   {title:"Gry: powierzchnie i teselacja", mode:"mesh", time:"50 s",
    html:`<ul><li>Niektóre silniki używały płatów Béziera do łuków, rur lub elementów otoczenia.</li><li>Próbkowanie płata daje siatkę trójkątów do renderowania.</li><li>Poziom podziału może zależeć od wymaganego poziomu szczegółów.</li></ul>`,
@@ -240,10 +251,19 @@ const slides = [
    html:`<p>Parametry płata można wykorzystać jako współrzędne tekstury:</p><div class="formula">T(u,v) = (u,v)</div><ul><li>Każdy punkt S(u,v) otrzymuje wartość wzoru 2D.</li><li>Rozkład wzoru pokazuje także rozciągnięcie parametryzacji.</li></ul><p>Szachownica jest proceduralna; odwzorowanie tekstury nie musi być zawsze identyczne z parametrami płata.</p>`,
    note:"Zmień liczbę pól szachownicy i obróć płat. W złożonym modelu różne płaty mogą wymagać uzgodnienia szwów tekstury."},
   {title:"Źródła", mode:"surface", time:"1 min 50 s",
-   html:`<div class="sources"><p>Przemysław Kiciak, <em>Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej</em>, PWN, ebook: 14.10.2019, <span class="isbn">ISBN 978-83-01-20350-4</span>.</p><ul><li><a href="https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html">MIT Hyperbook — Bézier surfaces</a></li><li><a href="https://wikis.khronos.org/opengl/Tessellation">Khronos — tessellation</a></li><li><a href="https://graphics.cs.utah.edu/teapot/">University of Utah — Utah Teapot</a></li><li><a href="https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js">three.js — dane czajnika (MIT)</a></li><li><a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape — gradienty</a></li><li><a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Game Developer — płaty w grach</a></li></ul></div>`,
-   note:"Przedstaw źródła wykorzystane w prezentacji."}
+   html:`<div class="sources"><p>Przemysław Kiciak, <em>Podstawy modelowania krzywych i powierzchni. Zastosowania w grafice komputerowej</em>, PWN, ebook: 14.10.2019, <span class="isbn">ISBN 978-83-01-20350-4</span>.</p><ul><li><a href="https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html">MIT Hyperbook — Bézier surfaces</a></li><li><a href="https://wikis.khronos.org/opengl/Tessellation">Khronos — tessellation</a></li><li><a href="https://graphics.cs.utah.edu/teapot/">University of Utah — Utah Teapot</a></li><li><a href="https://github.com/mrdoob/three.js/blob/master/examples/jsm/geometries/TeapotGeometry.js">three.js — dane czajnika (MIT)</a></li><li><a href="https://wiki.inkscape.org/wiki/Mesh_Gradients">Inkscape — gradienty</a></li><li><a href="https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches">Game Developer — płaty w grach</a></li><li><a href="https://pages.mtu.edu/~shene/COURSES/cs3621/NOTES/notes.html">C.-K. Shene — B-splajny, NURBS i powierzchnie</a></li><li><a href="https://ntrs.nasa.gov/citations/19920007465">NASA — ciągłość krzywizny płatów</a></li><li>G. Farin, Curves and Surfaces for CAGD, 5th ed., 2002</li></ul></div>`,
+   note:"Przedstaw źródła wykorzystane w prezentacji."},
+{"title": "C² i G²: ciągłość krzywizny", "mode": "c2", "html": "<div class=\"formula\">C²: A<sub>uu</sub>(1,v) = B<sub>uu</sub>(0,v) &nbsp; (przy C¹ i zgodnej parametryzacji)</div><div class=\"formula\">A<sub>3j</sub> − 2A<sub>2j</sub> + A<sub>1j</sub> = B<sub>2j</sub> − 2B<sub>1j</sub> + B<sub>0j</sub> &nbsp; (płaty dwusześcienne, j=0,…,3)</div><p>G²: zgodność geometrii drugiego rzędu po regularnej reparametryzacji. Ważna dla płynnych refleksów w CAD.</p>", "note": "Porównaj przekroje: płaszczyzna i parabola (C¹ bez G²), płaszczyzna i sześcienna (C²). Równe stopnie i zgodna orientacja."},
+{"title": "Dlaczego zwykły płat nie opisze dokładnie sfery?", "mode": "sphere", "html": "<p>Każdy punkt sfery jednostkowej spełnia równanie:</p><div class=\"formula\">x(u,v)² + y(u,v)² + z(u,v)² = 1</div><ul><li>W zwykłym płacie x, y, z są wielomianami.</li><li>Jeśli któryś z nich nie jest stały, najwyższe potęgi w sumie kwadratów nie mogą się skasować.</li></ul><p><strong>Wniosek:</strong> zwykły płat może tylko przybliżać sferę. Dokładny opis umożliwiają płaty wymierne.</p>", "note": "Ustal v, a potem analogicznie u. Po lewej porównanie ćwiartki okręgu z przybliżeniem Béziera (odchylenie powiększone 300 razy), po prawej dokładny fragment sfery w reprezentacji wymiernej."},
+{"title": "Wymierne płaty Béziera – wagi i 4D", "mode": "rational", "html": "<div class=\"formula frac-eq\">R(u,v) = <span class=\"frac\"><span>Σ<sub>i,j</sub> w<sub>ij</sub>B<sub>i</sub><sup>m</sup>(u) B<sub>j</sub><sup>n</sup>(v) P<sub>ij</sub></span><span>Σ<sub>i,j</sub> w<sub>ij</sub>B<sub>i</sub><sup>m</sup>(u) B<sub>j</sub><sup>n</sup>(v)</span></span></div><div class=\"formula\">P̂<sub>ij</sub> = (w<sub>ij</sub>P<sub>ij</sub>, w<sub>ij</sub>) &nbsp; → &nbsp; (X,Y,Z,W) &nbsp; → &nbsp; (X/W,Y/W,Z/W)</div><p>Wagi dodatnie. Wszystkie w<sub>ij</sub> = 1 → klasyczny płat. Zwiększenie wagi przyciąga powierzchnię do nieruchomego punktu.</p>", "note": "Porównaj lewy płat z wagami 1 i prawy ze zmienną wagą P11. De Casteljau w 4D, potem dzielenie."},
 ];
 
+const slideOrder=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 28, 21, 29, 30, 22, 23, 24, 25, 26, 27];
+const speakerA=new Set([0, 1, 2, 3, 4, 5, 6, 7, 17, 18, 19, 20, 21, 22, 28, 29, 30]);
+const durations={"8": "1:45", "9": "0:55", "10": "2:30", "11": "1:35", "12": "1:10", "13": "1:10", "14": "1:35", "15": "1:05", "16": "1:45", "23": "0:45", "24": "0:45", "25": "0:55", "26": "0:55", "27": "0:30", "0": "0:20", "1": "0:30", "2": "0:25", "3": "0:35", "4": "1:05", "5": "0:30", "6": "0:35", "7": "0:40", "17": "0:20", "18": "0:25", "19": "0:30", "20": "0:25", "28": "0:45", "21": "0:30", "29": "1:00", "30": "1:10", "22": "0:35"};
+const slideSources={"0": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "1": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "2": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "3": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "4": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "5": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "6": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "7": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "8": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "9": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "10": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "11": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "12": ["G. Farin, Curves and Surfaces for CAGD, 5th ed. (2002), rozdz. 14, 20", "https://www.sciencedirect.com/topics/computer-science/polynomial-surface"], "13": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "14": ["Khronos – OpenGL Tessellation", "https://wikis.khronos.org/opengl/Tessellation"], "15": ["Khronos – OpenGL Tessellation", "https://wikis.khronos.org/opengl/Tessellation"], "16": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "17": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "18": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "19": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "20": ["NASA – Curvature Continuity in Arbitrary Bicubic Bézier Patches", "https://ntrs.nasa.gov/citations/19920007465"], "21": ["University of Utah; three.js (MIT)", "https://graphics.cs.utah.edu/teapot/"], "22": ["C.-K. Shene – Computing with Geometry", "https://pages.mtu.edu/~shene/COURSES/cs3621/NOTES/notes.html"], "23": ["Game Developer – Curved Surfaces Using Bézier Patches", "https://www.gamedeveloper.com/programming/curved-surfaces-using-b-zier-patches"], "24": ["Inkscape – Mesh Gradients", "https://wiki.inkscape.org/wiki/Mesh_Gradients"], "25": ["Akenine-Möller i in., Real-Time Rendering, 4th ed. (2018)", "https://www.realtimerendering.com/"], "26": ["Akenine-Möller i in., Real-Time Rendering, 4th ed. (2018)", "https://www.realtimerendering.com/"], "27": ["MIT Hyperbook – Bézier surfaces", "https://web.mit.edu/hyperbook/Patrikalakis-Maekawa-Cho/node14.html"], "28": ["NASA – Curvature Continuity in Arbitrary Bicubic Bézier Patches", "https://ntrs.nasa.gov/citations/19920007465"], "29": ["Dowód własny; Shene – reprezentacje wymierne", "https://pages.mtu.edu/~shene/COURSES/cs3621/NOTES/notes.html"], "30": ["C.-K. Shene – Computing with Geometry", "https://pages.mtu.edu/~shene/COURSES/cs3621/NOTES/notes.html"]};
+let position=-1;
+slides.forEach((slide,i)=>{slide.time=durations[i];});
 const canvas = document.getElementById("graph");
 const ctx = canvas.getContext("2d");
 const introCurveCanvas = document.getElementById("intro-curve");
@@ -252,6 +272,7 @@ const controls = document.getElementById("controls");
 const reading = document.getElementById("reading");
 const hint = document.getElementById("hint");
 const state = {
+  rationalWeight:4,
   u:.25, v:.75, t:.45, resolution:8, continuity:"C1", lightAngle:30, textureRepeat:4,
   wingSpan:3.2, wingCamber:.8, gradientCenter:220, teapotResolution:4,
   yaw:-.6, pitch:.65,
@@ -899,6 +920,58 @@ function drawExtendedSlide() {
     rightCaption.textContent="Tekstura na powierzchni S(u,v)";
   }
 }
+
+function drawNewSlide(){
+  const box=introCurveCanvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  introCurveCanvas.width=Math.round(box.width*dpr);introCurveCanvas.height=Math.round(box.height*dpr);
+  introCurveCtx.setTransform(dpr,0,0,dpr,0,0);
+  const lc=document.getElementById('intro-curve-caption'), rc=document.getElementById('intro-caption');
+  const panels=[[introCurveCtx,box.width,box.height],[ctx,width,height]];
+  const wire=(fn,target,w,h,scale=.24)=>{
+    const proj=p=>{const [x,y,z]=p;const q=Math.min(w,h)*scale;return [w/2+q*(.9*x+.55*y),h*.63+q*(.28*x-.4*y-z)];};
+    for(let i=0;i<=12;i++){
+      traceCurve(t=>fn(i/12,t),target,proj);traceCurve(t=>fn(t,i/12),target,proj);
+    }return proj;
+  };
+  const label=(target,t,x,y)=>{target.font='15px system-ui';target.fillStyle='#111';target.fillText(t,x,y);};
+  if(slideIndex===28){
+    panels.forEach(([c,w,h],k)=>{
+      const p=(x,z)=>[w/2+x*w*.34,h*.72-z*h*.45];
+      line(p(-1.25,0),p(1.25,0),{dash:[5,5],color:'#aaa'},c);
+      line(p(0,-.2),p(0,1),{dash:[5,5],color:'#aaa'},c);
+      line(p(-1,0),p(0,0),{width:3},c);
+      traceCurve(t=>[t,k===0?t*t:t*t*t],c,a=>p(...a));dot(p(0,0),5,'#111',c);
+      label(c,'A: z = 0',w*.08,h*.19);label(c,k===0?'B: z = u²':'B: z = u³',w*.53,h*.19);
+      label(c,k===0?'κ: 0 → 2':'κ: 0 → 0',w*.40,h*.93);
+    });lc.textContent='C¹ bez G² · skok krzywizny przekroju';rc.textContent='C² · zgodna krzywizna na złączu';
+  }else if(slideIndex===29){
+    const [c,w,h]=panels[0], k=4*(Math.sqrt(2)-1)/3, cp=[[1,0],[1,k],[k,1],[0,1]];
+    const q=Math.min(w,h)*.60, origin=[w*.5-q*.48,h*.79];
+    const p=([x,y])=>[origin[0]+q*x,origin[1]-q*y];
+    // The true radial deviation is multiplied by 300 solely for visibility.
+    const exact=t=>[Math.cos(t*Math.PI/2),Math.sin(t*Math.PI/2)];
+    const enlarged=t=>{const a=bezierCurve(cp,t),r=Math.hypot(...a),f=(1+300*(r-1))/r;return a.map(x=>x*f);};
+    const drawArc=(fn,style)=>{let prev=p(fn(0));for(let i=1;i<=120;i++){const cur=p(fn(i/120));line(prev,cur,style,c);prev=cur;}};
+    line(p([0,0]),p([1,0]),{color:'#bbb',dash:[4,4]},c);line(p([0,0]),p([0,1]),{color:'#bbb',dash:[4,4]},c);
+    drawArc(exact,{color:'#888',dash:[5,4],width:2});
+    drawArc(enlarged,{color:'#111',width:2.5});
+    const y=h*.91, x=Math.max(8,w*.5-135);
+    c.font='13px system-ui';c.fillStyle='#111';
+    line([x,y],[x+24,y],{color:'#888',dash:[5,4],width:2},c);c.fillText('Okrąg',x+30,y+4);
+    line([x+100,y],[x+124,y],{color:'#111',width:2.5},c);c.fillText('Bézier',x+130,y+4);
+    wire((u,v)=>{const a=u*1.1-.55,b=v*1.1-.55,d=1+a*a+b*b;return [2*a/d,2*b/d,(1-a*a-b*b)/d-.55];},ctx,width,height,.36);
+    lc.textContent='Przybliżenie okręgu · błąd powiększony 300×';rc.textContent='Dokładny fragment sfery · płat wymierny';
+  }else if(slideIndex===30){
+    const pts=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>[i-1.5,j-1.5,i===1&&j===1?1.7:0]));
+    panels.forEach(([c,w,h],k)=>{
+      const weight=k===0?1:state.rationalWeight;
+      const ev=(u,v)=>{const a=weights(3,u),b=weights(3,v);let r=[0,0,0],d=0;pts.forEach((row,i)=>row.forEach((p,j)=>{const f=a[i]*b[j]*(i===1&&j===1?weight:1);r=add(r,mul(p,f));d+=f;}));return mul(r,1/d);};
+      const p=wire(ev,c,w,h,.23);drawControlGrid(pts,false,c,p);dot(p(pts[1][1]),6,'#111',c);label(c,'P₁₁',p(pts[1][1])[0]+8,p(pts[1][1])[1]-7);dot(p(ev(.5,.5)),5,'#555',c);
+    });lc.textContent='Klasyczny płat · wszystkie wagi = 1';rc.textContent=`Wymierny płat · w₁₁ = ${state.rationalWeight.toFixed(1)}`;
+
+  }
+}
+
 function drawIntro() {
   paintPatch(introPoints,14,false);
   if(slideIndex===0) drawControlGrid(introPoints,false);
@@ -936,11 +1009,12 @@ function animateIntro(timestamp) {
   introFrame=requestAnimationFrame(animateIntro);
 }
 function draw() {
-  if(slideIndex<0 || slideIndex===slides.length-1) return;
+  if(slideIndex<0 || slideIndex===27) return;
   const box=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio || 1;
   width=box.width; height=box.height;
   canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+  if(slideIndex>=28) { drawNewSlide(); return; }
   if(slideIndex>=10) { drawExtendedSlide(); return; }
   if(slideIndex>=3) { drawStudySlide(); return; }
   if(slideIndex===2) { drawControlPointExample(); return; }
@@ -968,30 +1042,36 @@ function render() {
   document.body.classList.toggle("cover-slide",slideIndex===-1);
   document.body.classList.toggle("intro-slide",slideIndex>=0);
   document.body.classList.toggle("teapot-slide",slideIndex===21);
-  document.body.classList.toggle("source-slide",slideIndex===slides.length-1);
+  document.body.classList.toggle("source-slide",slideIndex===27);
+  document.body.classList.toggle("extra-slide",slideIndex>=28);
   if(slideIndex===-1) {
     document.title="Płaty Béziera";
     return;
   }
   const slide=slides[slideIndex], mode=slide.mode;
   document.querySelector(".visual").setAttribute("aria-label",slideIndex===0 ? "Animacje krzywej i płata Béziera" : slideIndex===1 ? "Odwzorowanie parametrów na powierzchnię" : slideIndex===2 ? "Siatka kontrolna i płat Béziera" : "Animowane diagramy do slajdu");
-  document.title=`${slideIndex+1}. ${slide.title} — Płaty Béziera`;
+  document.title=`${position+1}. ${slide.title} — Płaty Béziera`;
   document.getElementById("title").textContent=slide.title;
-  const number = slideIndex + 1;
-  const speaker =
-    number <= 8 ? "A" :
-    number <= 17 ? "B" :
-    number <= 23 ? "A" : "B";
+  const speaker = speakerA.has(slideIndex) ? "A" : "B";
 
   document.getElementById("presenter").textContent =
-    `Osoba ${speaker} · ${slide.time}`;
+    `Osoba ${speaker} · ${durations[slideIndex]}`;
   document.getElementById("text").innerHTML=slide.html;
-  document.getElementById("counter").textContent=`Slajd ${slideIndex+1} / ${slides.length}`;
+  const src=document.getElementById("slide-source"); src.replaceChildren();
+  if(slideIndex!==27){ const [label,url]=slideSources[slideIndex];const a=document.createElement("a");a.href=url;a.textContent=label;src.append("Źródło: ",a); }
+
+  document.getElementById("counter").textContent=`Slajd ${position+1} / ${slideOrder.length}`;
   document.getElementById("prev").disabled=slideIndex===0;
-  document.getElementById("next").disabled=slideIndex===slides.length-1;
+  document.getElementById("next").disabled=slideIndex===27;
   canvas.setAttribute("aria-label",`Diagram: ${slide.title}`);
   controls.replaceChildren(); reading.textContent="";
-  if(slideIndex===slides.length-1) return;
+  if(slideIndex===27) return;
+  if(slideIndex>=28){
+    introCurveCanvas.setAttribute("aria-label",slide.title+" – diagram lewy");
+    canvas.setAttribute("aria-label",slide.title+" – diagram prawy");
+    if(slideIndex===30) range("rationalWeight","Waga P₁₁",state.rationalWeight,.1,10,.1);
+    draw(); return;
+  }
   if(slideIndex>=10) {
     const descriptions=[
       ["Styczne wyznaczone przez pochodne cząstkowe","Punkt powierzchni, siatka kontrolna i styczne"],
@@ -1078,25 +1158,25 @@ function render() {
   draw();
 }
 function navigate(index) {
-  const next=Math.max(-1,Math.min(slides.length-1,index));
-  if(next!==slideIndex) { slideIndex=next; history.replaceState(null,"",slideIndex<0 ? location.pathname+location.search : `#/${slideIndex+1}`); render(); }
+  const next=Math.max(-1,Math.min(slideOrder.length-1,index));
+  if(next!==position) { position=next;slideIndex=position<0?-1:slideOrder[position];history.replaceState(null,"",position<0?location.pathname+location.search:`#/${position+1}`);render(); }
 }
 function readHash() {
   const match=location.hash.match(/^#\/(\d+)$/);
-  slideIndex=match ? Math.max(0,Math.min(slides.length-1,Number(match[1])-1)) : -1;
-  render();
+  position=match?Math.max(0,Math.min(slideOrder.length-1,Number(match[1])-1)):-1;
+  slideIndex=position<0?-1:slideOrder[position];render();
 }
-document.getElementById("prev").addEventListener("click",()=>navigate(slideIndex-1));
-document.getElementById("next").addEventListener("click",()=>navigate(slideIndex+1));
+document.getElementById("prev").addEventListener("click",()=>navigate(position-1));
+document.getElementById("next").addEventListener("click",()=>navigate(position+1));
 window.addEventListener("hashchange",readHash);
 window.addEventListener("resize",draw);
 reducedMotion.addEventListener("change",()=>{if(slideIndex>=0) render();});
 window.addEventListener("keydown",event=>{
   if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
-  if(event.key==="ArrowRight" || event.key==="PageDown") {event.preventDefault();navigate(slideIndex+1);}
-  if(event.key==="ArrowLeft" || event.key==="PageUp") {event.preventDefault();navigate(slideIndex-1);}
+  if(event.key==="ArrowRight" || event.key==="PageDown") {event.preventDefault();navigate(position+1);}
+  if(event.key==="ArrowLeft" || event.key==="PageUp") {event.preventDefault();navigate(position-1);}
   if(event.key==="Home") {event.preventDefault();navigate(-1);}
-  if(event.key==="End") {event.preventDefault();navigate(slides.length-1);}
+  if(event.key==="End") {event.preventDefault();navigate(slideOrder.length-1);}
 });
 canvas.addEventListener("pointerdown",event=>{
   if(slideIndex>=0) return;
